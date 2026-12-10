@@ -1,0 +1,14 @@
+# Deploy / no-GPU install: LLM runs through an OpenAI-compatible API (LLM_BACKEND=api).
+# Embedder (and optional reranker) run on CPU. No bitsandbytes / accelerate / CUDA needed.
+# On Hugging Face Spaces, use this file as the Space's requirements.txt.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+transformers==4.57.3
+sentence-transformers==5.1.2
+faiss-cpu==1.12.0
+python-docx==1.2.0
+gradio==5.49.1
+openai>=1.40
+python-dotenv
+matplotlib
+psutil

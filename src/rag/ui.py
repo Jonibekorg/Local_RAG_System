@@ -50,9 +50,12 @@ def build_ui(rag, where="on this machine"):
 
     label = rag.storage_label
     with gr.Blocks(title="Local RAG · .docx", theme=gr.themes.Soft()) as demo:
-        gr.Markdown(f"## 📄 Local RAG over your .docx files\nEverything runs {where}: "
-                    f"`{rag.embedder.name}` + FAISS + `{rag.llm.name}` (4-bit, greedy). "
-                    "Answers come only from your documents.")
+        if getattr(rag.llm, "is_remote", False):
+            how = (f"Search runs {where} (`{rag.embedder.name}` + FAISS); answers are written by "
+                   f"`{rag.llm.name}` through an API, so the retrieved passages are sent to that provider. ")
+        else:
+            how = f"Everything runs {where}: `{rag.embedder.name}` + FAISS + `{rag.llm.name}` (4-bit, greedy). "
+        gr.Markdown(f"## 📄 RAG over your .docx files\n{how}Answers come only from your documents.")
         with gr.Row():
             with gr.Column(scale=1):
                 files_in = gr.File(label="1 · Upload .docx files", file_count="multiple",

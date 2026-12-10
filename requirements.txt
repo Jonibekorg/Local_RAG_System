@@ -10,3 +10,5 @@ python-docx==1.2.0
 gradio==5.49.1
 matplotlib
 psutil
+openai>=1.40      # only for the optional API backend
+python-dotenv
