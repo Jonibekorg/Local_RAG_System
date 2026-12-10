@@ -180,7 +180,9 @@ def load_docx(path):
 
 
 def collect_docs(folder):
-    return sorted(glob.glob(os.path.join(folder, "*.docx")))
+    """The .docx files in `folder` (not recursive), without Word's '~$…' lock files."""
+    return sorted(p for p in glob.glob(os.path.join(folder, "*.docx"))
+                  if not os.path.basename(p).startswith("~$"))
 
 
 def make_demo_docx(path):

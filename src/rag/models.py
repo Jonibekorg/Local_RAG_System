@@ -82,7 +82,7 @@ class LocalLLM:
                     name,
                     quantization_config=bnb,
                     device_map={"": 0},
-                    torch_dtype=torch.float16,
+                    dtype=torch.float16,               # `torch_dtype` is deprecated since transformers 4.56
                     low_cpu_mem_usage=True,
                 )
                 model.eval()
@@ -156,6 +156,13 @@ class LocalEmbedder:
         v = self.model.encode(texts, batch_size=batch_size, normalize_embeddings=True,
                               convert_to_numpy=True, show_progress_bar=len(texts) > 32)
         return np.ascontiguousarray(v, dtype="float32")
+
+    def count_too_long(self, texts):
+        """How many passages exceed the embedder's max_seq_length (their tail would be truncated).
+        Chunk sizes are measured with the LLM tokenizer, so this can happen with the 512-token e5."""
+        tok, limit = self.model.tokenizer, self.model.max_seq_length
+        prefix = "passage: " if self.is_e5 else ""
+        return sum(len(tok(prefix + t, add_special_tokens=True)["input_ids"]) > limit for t in texts)
 
     def embed_query(self, q):
         q = ("query: " + q) if self.is_e5 else q

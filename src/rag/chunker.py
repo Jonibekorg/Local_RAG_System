@@ -25,17 +25,29 @@ def _split_by_words(text, max_tokens, count_tokens):
 def _tail_for_overlap(segs, overlap, count_tokens):
     """Trailing sentences of the finished chunk, up to `overlap` tokens, to start the next one."""
     carry, total = [], 0
-    for text, n in reversed(segs):
+    for text, n, head in reversed(segs):
         if total + n <= overlap:
-            carry.insert(0, (text, n)); total += n
+            carry.insert(0, (text, n, head)); total += n
             continue
         for s in reversed(split_sentences(text)):   # take whole sentences from the end only
             ns = count_tokens(s)
             if total + ns > overlap:
                 break
-            carry.insert(0, (s, ns)); total += ns
+            carry.insert(0, (s, ns, head)); total += ns
         break
     return carry, total
+
+
+def common_heading(heads):
+    """Shared leading part of heading paths: ['A > B', 'A > C'] → 'A'. A chunk that spans several
+    sections is labelled with what they have in common, never with just the first one."""
+    parts = [h.split(" > ") if h else [] for h in heads]
+    common = []
+    for level in zip(*parts):
+        if any(x != level[0] for x in level):
+            break
+        common.append(level[0])
+    return " > ".join(common)
 
 
 def chunk_blocks(blocks, count_tokens, chunk_tokens, overlap):
@@ -56,9 +68,10 @@ def chunk_blocks(blocks, count_tokens, chunk_tokens, overlap):
                     segs.append((piece, count_tokens(piece), head))
 
     # 2) pack segments into chunks; prefer a new chunk when the section heading changes
-    chunks, cur, cur_n, cur_head = [], [], 0, None
+    chunks, cur, cur_n, cur_head = [], [], 0, None      # cur: [(text, n_tokens, heading)]
     def emit():
-        chunks.append({"heading": cur_head or "", "text": "\n".join(t for t, _ in cur), "n_tokens": cur_n})
+        chunks.append({"heading": common_heading([h for _, _, h in cur]),
+                       "text": "\n".join(t for t, _, _ in cur), "n_tokens": cur_n})
     for text, n, head in segs:
         if cur:
             heading_changed = head != cur_head
@@ -70,7 +83,7 @@ def chunk_blocks(blocks, count_tokens, chunk_tokens, overlap):
                 cur, cur_n, cur_head = carry, carry_n, head
         if not cur:
             cur_head = head
-        cur.append((text, n)); cur_n += n
+        cur.append((text, n, head)); cur_n += n
     if cur:
         emit()
     return chunks

@@ -43,9 +43,12 @@ def run_evaluation(rag, out_png="default", questions=None, verbose=False):
     """questions: optional list of your own questions (printed, not graded) instead of the auto tests.
     out_png: chart path ("default" → results/evaluation.png, None → no chart). Returns the results."""
     tests = [{"q": q} for q in questions] if questions else auto_tests(rag)
-    labels, passed, top_scores = [], [], []
+    labels, passed, top_scores, citation_ok = [], [], [], []
     for n, t in enumerate(tests, 1):
         res = rag.answer(t["q"])
+        if res["answer"] != NOT_FOUND and res["sources"] and not t.get("expect_not_found"):
+            # an answer must cite at least one shown passage and nothing that was not shown
+            citation_ok.append(any(s["cited"] for s in res["sources"]) and not res.get("invalid_citations"))
         if "expect_text" in t:
             ok = any(t["expect_text"].lower() in s["text"].lower() for s in res["sources"]); kind = "retrieval"
         elif "expect_key" in t:
@@ -64,6 +67,11 @@ def run_evaluation(rag, out_png="default", questions=None, verbose=False):
         if ok is not None:
             print(f"   {kind}: {'PASS' if ok else 'FAIL'} · top cosine {top:.3f}")
             labels.append(f"Q{n} {kind}"); passed.append(ok); top_scores.append(top)
+
+    if citation_ok:
+        labels.append("citations"); passed.append(all(citation_ok))
+        print(f"{'=' * 100}\nCitations: {'PASS' if all(citation_ok) else 'FAIL'} "
+              f"({sum(citation_ok)}/{len(citation_ok)} answers cite only passages that were shown)")
 
     q = tests[0]["q"]                                  # the same question twice must give the same answer
     deterministic = rag.answer(q)["answer"] == rag.answer(q)["answer"]

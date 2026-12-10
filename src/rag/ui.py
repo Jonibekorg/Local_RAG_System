@@ -88,7 +88,22 @@ def build_ui(rag, where="on this machine"):
     return demo
 
 
-def launch_ui(rag, share=False, where="on this machine"):
+def parse_auth(value):
+    """'user:password' → ('user', 'password'); empty → None."""
+    if not value:
+        return None
+    user, sep, password = value.partition(":")
+    if not (user and sep and password):
+        raise ValueError("auth must look like 'user:password'")
+    return user, password
+
+
+def launch_ui(rag, share=False, where="on this machine", auth=None):
+    """auth: ('user', 'password') or None. With share=True anyone who has the gradio.live link can read
+    and upload documents, so a login is strongly recommended."""
+    if share and not auth:
+        print("⚠️ Public link without a login: anyone with the URL can read your documents. "
+              "Set a login (CLI: --auth user:password or RAG_AUTH; notebook: NB['UI_AUTH']).")
     demo = build_ui(rag, where)
-    demo.queue(default_concurrency_limit=1).launch(share=share, debug=False, show_error=True)
+    demo.queue(default_concurrency_limit=1).launch(share=share, debug=False, show_error=True, auth=auth)
     return demo

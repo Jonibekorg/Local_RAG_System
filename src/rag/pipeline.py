@@ -158,8 +158,14 @@ class RAG:
         vecs = None
         if new_chunks:
             t0 = time.time()
-            vecs = self.embedder.embed_passages([embed_text(c) for c in new_chunks])   # embed first: a failure leaves the index as it was
+            texts = [embed_text(c) for c in new_chunks]
+            vecs = self.embedder.embed_passages(texts)   # embed first: a failure leaves the index as it was
             report.append(f"🧮 Embedded {len(new_chunks)} chunks in {time.time()-t0:.1f}s")
+            count_too_long = getattr(self.embedder, "count_too_long", None)
+            n_long = count_too_long(texts) if count_too_long else 0
+            if n_long:
+                report.append(f"⚠️ {n_long} chunk(s) are longer than {self.embedder.name} reads; their ends are not "
+                              f"searchable. Lower CHUNK_TOKENS (e.g. 350) and rebuild the index.")
         if replaced or removed:
             n = store.remove_files(set(replaced) | set(removed))
             report.append(f"♻️ Removed {n} outdated chunks")
@@ -318,12 +324,22 @@ class RAG:
                 raise
             self._release_memory()                      # retry once with half the passages
             messages, used = self.build_prompt(question, used[:max(1, len(used) // 2)])
-            text, n_in, n_out = self.llm.generate(messages)
-        self._release_memory()
+            try:
+                text, n_in, n_out = self.llm.generate(messages)
+            except Exception as e2:
+                if not self._is_oom(e2):
+                    raise
+                self._release_memory()
+                return {"answer": "⚠️ Ran out of GPU memory while answering. Lower top-k or "
+                                  "CONTEXT_WINDOW_CAP, turn off the reranker, or switch to a smaller LLM.",
+                        "sources": _sources(used), "meta": f"out of memory twice · {time.time()-t0:.1f}s"}
 
         if _NF_RE.search(text) and len(text) < 160:
             text = NOT_FOUND
         cited = {int(x) for x in re.findall(r"\[(\d+)\]", text)}
+        invalid = sorted(c for c in cited if not 1 <= c <= len(used))   # cites a passage that was not shown
         meta = (f"{self.llm.name.split('/')[-1]} · greedy · {n_in} prompt + {n_out} answer tokens · "
                 f"{len(used)} passages · reranker {'on' if use_reranker else 'off'} · {time.time()-t0:.1f}s")
-        return {"answer": text, "sources": _sources(used, cited), "meta": meta}
+        if invalid:
+            meta += f" · ⚠️ cites non-existent passage(s) {', '.join(f'[{c}]' for c in invalid)}"
+        return {"answer": text, "sources": _sources(used, cited), "meta": meta, "invalid_citations": invalid}

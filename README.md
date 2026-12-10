@@ -53,7 +53,8 @@ python src/main.py --ask "How many vacation days do employees get?"
 python src/main.py --demo --evaluate        # self-test on a built-in demo doc -> results/evaluation.png
 ```
 
-Useful flags: `--reranker`, `--share` (public link), `--no-ui`.
+Useful flags: `--reranker`, `--share` (public link), `--auth user:password` (UI login, or set `RAG_AUTH`), `--no-ui`.
+`--share` makes your documents reachable by anyone with the link — always combine it with `--auth`.
 Settings (chunk size, top-k, models, `MIN_SCORE`, …) are in the `CONFIG` dict in `src/rag/config.py`.
 
 ## Notes

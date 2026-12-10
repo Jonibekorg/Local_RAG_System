@@ -31,7 +31,19 @@ def parse_args(argv=None):
     ap.add_argument("--no-ui", action="store_true", help="do not launch the Gradio UI")
     ap.add_argument("--share", action="store_true", help="create a public gradio.live link")
     ap.add_argument("--reranker", action="store_true", help="enable the cross-encoder reranker")
-    return ap.parse_args(argv)
+    ap.add_argument("--auth", default=os.environ.get("RAG_AUTH"),
+                    help="UI login as user:password (default: $RAG_AUTH); recommended with --share")
+    args = ap.parse_args(argv)
+    if args.docs and not os.path.exists(args.docs):
+        ap.error(f"--docs: {args.docs} does not exist")
+    if args.docs and not args.docs.lower().endswith(".docx") and not os.path.isdir(args.docs):
+        ap.error(f"--docs: {args.docs} is neither a folder nor a .docx file")
+    try:
+        from rag.ui import parse_auth
+        args.auth = parse_auth(args.auth)
+    except ValueError as e:
+        ap.error(f"--auth: {e}")
+    return args
 
 
 def main(argv=None):
@@ -54,16 +66,15 @@ def main(argv=None):
         paths = collect_docs(folder)           # files deleted from the folder are pruned from the index
     print(rag.build_index(paths, demo=args.evaluate, force_demo=args.demo, prune_dir=folder))
 
-    if args.ask:
-        res = rag.answer(args.ask)
-        print(res["answer"], "\n", res["meta"])
-        return
     if args.evaluate:
         from rag.evaluate import run_evaluation
         run_evaluation(rag)
-    if not args.no_ui and not args.evaluate:
+    if args.ask:
+        res = rag.answer(args.ask)
+        print(res["answer"], "\n", res["meta"])
+    if not (args.no_ui or args.evaluate or args.ask):
         from rag.ui import launch_ui
-        launch_ui(rag, share=args.share)
+        launch_ui(rag, share=args.share, auth=args.auth)
 
 
 if __name__ == "__main__":

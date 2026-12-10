@@ -53,15 +53,26 @@ class VectorStore:
         return [(self.chunks[i], float(s)) for s, i in zip(scores[0], ids[0]) if i != -1]
 
     def save(self, folder, extra_meta=None):
-        """extra_meta: settings the index depends on (e.g. chunk_tokens / chunk_overlap)."""
+        """extra_meta: settings the index depends on (e.g. chunk_tokens / chunk_overlap).
+        Every file is written to '<name>.tmp' first and then swapped in with os.replace, meta.json last,
+        so a crash mid-save never leaves a half-written file; load() detects a mixed old/new set."""
         os.makedirs(folder, exist_ok=True)
-        faiss.write_index(self.index, os.path.join(folder, "index.faiss"))
-        with open(os.path.join(folder, "chunks.json"), "w", encoding="utf-8") as f:
-            json.dump(self.chunks, f, ensure_ascii=False)
         meta = {"embed_model": self.embed_model, "dim": self.dim, "files": self.files,
-                **(extra_meta or {}), "saved_at": time.strftime("%Y-%m-%d %H:%M:%S")}
-        with open(os.path.join(folder, "meta.json"), "w", encoding="utf-8") as f:
-            json.dump(meta, f, ensure_ascii=False, indent=1)
+                "n_chunks": len(self.chunks), **(extra_meta or {}),
+                "saved_at": time.strftime("%Y-%m-%d %H:%M:%S")}
+        tmp = {n: os.path.join(folder, n + ".tmp") for n in ("index.faiss", "chunks.json", "meta.json")}
+        try:
+            faiss.write_index(self.index, tmp["index.faiss"])
+            with open(tmp["chunks.json"], "w", encoding="utf-8") as f:
+                json.dump(self.chunks, f, ensure_ascii=False)
+            with open(tmp["meta.json"], "w", encoding="utf-8") as f:
+                json.dump(meta, f, ensure_ascii=False, indent=1)
+            for name in ("index.faiss", "chunks.json", "meta.json"):
+                os.replace(tmp[name], os.path.join(folder, name))
+        finally:
+            for p in tmp.values():
+                if os.path.exists(p):
+                    os.remove(p)
 
     @staticmethod
     def exists(folder):
@@ -79,7 +90,7 @@ class VectorStore:
         with open(os.path.join(folder, "chunks.json"), encoding="utf-8") as f:
             vs.chunks = json.load(f)
         vs.files = meta.get("files", {})
-        if vs.index.ntotal != len(vs.chunks):
-            raise ValueError("index and chunk metadata are out of sync")
+        if vs.index.ntotal != len(vs.chunks) or meta.get("n_chunks", len(vs.chunks)) != len(vs.chunks):
+            raise ValueError("index and chunk metadata are out of sync (interrupted save?) — rebuild the index")
         vs.meta = meta
         return vs
