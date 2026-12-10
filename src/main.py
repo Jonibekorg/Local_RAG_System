@@ -12,7 +12,7 @@ Usage (from the project root):
 
 Requires an NVIDIA GPU (>= 8 GB VRAM recommended). No GPU? Use notebooks/experiments.ipynb on Colab.
 """
-import os, gc, re, json, time, glob, hashlib, zipfile, argparse, warnings
+import os, gc, re, json, time, glob, hashlib, zipfile, argparse, tempfile, warnings
 import numpy as np
 import torch
 
@@ -86,11 +86,22 @@ from docx.oxml.ns import qn
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 from docx.opc.exceptions import PackageNotFoundError
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
+
+from lxml import etree
 
 _HEADING_PREFIXES = ("heading", "title", "заголовок", "sarlavha")
+_TITLE_NAMES = ("title", "заголовок", "sarlavha")   # without a number these are the document-title style
+_NS = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+       "mc": "http://schemas.openxmlformats.org/markup-compatibility/2006"}
+# Text-box paragraphs; mc:Fallback holds a VML duplicate of the same box, so skip it.
+_TXBX_PARAS = etree.XPath(".//w:txbxContent[not(ancestor::mc:Fallback)]//w:p", namespaces=_NS)
+_W_TEXT = etree.XPath(".//w:t/text()", namespaces=_NS)
+_EXTRA_LABELS = ("Footnotes", "Endnotes", "Header / footer")   # heading labels for non-body text
 
 def _heading_level(p):
-    """1..9 for headings (style name or outline level, incl. RU/UZ style names), else 0."""
+    """0 for the document title, 1..9 for headings (style name or outline level, incl. RU/UZ
+    style names), None for body text."""
     try:
         name = (p.style.name or "") if p.style is not None else ""
     except Exception:
@@ -98,7 +109,9 @@ def _heading_level(p):
     low = name.strip().lower()
     if low.startswith(_HEADING_PREFIXES):
         m = re.search(r"(\d+)", low)
-        return int(m.group(1)) if m else 1
+        if m:
+            return int(m.group(1))
+        return 0 if low in _TITLE_NAMES else 1
     pPr = p._p.pPr
     if pPr is not None:
         ol = pPr.find(qn("w:outlineLvl"))
@@ -109,7 +122,62 @@ def _heading_level(p):
                     return lvl + 1
             except (TypeError, ValueError):
                 pass
-    return 0
+    return None
+
+def _iter_body_items(parent):
+    """w:p / w:tbl elements in document order, descending into content controls (w:sdt)."""
+    for child in parent.iterchildren():
+        if child.tag in (qn("w:p"), qn("w:tbl")):
+            yield child
+        elif child.tag == qn("w:sdt"):
+            content = child.find(qn("w:sdtContent"))
+            if content is not None:
+                yield from _iter_body_items(content)
+
+def _textbox_lines(p_el):
+    """Text inside text boxes anchored in a paragraph (not part of Paragraph.text)."""
+    out = []
+    for tp in _TXBX_PARAS(p_el):
+        t = " ".join("".join(_W_TEXT(tp)).split())
+        if t and t not in out:
+            out.append(t)
+    return out
+
+def _note_lines(doc, reltype, tag):
+    """Footnote / endnote texts (python-docx has no API for them, so read the raw XML part)."""
+    out = []
+    for rel in doc.part.rels.values():
+        if rel.reltype != reltype or rel.is_external:
+            continue
+        try:
+            root = etree.fromstring(rel.target_part.blob)
+        except Exception:
+            continue
+        for note in root.iterfind(f"w:{tag}", _NS):
+            if note.get(qn("w:type")) in ("separator", "continuationSeparator", "continuationNotice"):
+                continue
+            t = " ".join(" ".join("".join(_W_TEXT(p)) for p in note.iterfind(".//w:p", _NS)).split())
+            if t:
+                out.append(t)
+    return out
+
+def _header_footer_lines(doc):
+    """Distinct header/footer paragraphs over all sections (linked headers repeat, so dedupe)."""
+    out = []
+    for s in doc.sections:
+        for hf in (s.header, s.first_page_header, s.even_page_header,
+                   s.footer, s.first_page_footer, s.even_page_footer):
+            try:
+                if hf.is_linked_to_previous:
+                    continue
+                paras = list(hf.paragraphs) + [p for t in hf.tables for r in t.rows for c in r.cells for p in c.paragraphs]
+            except Exception:
+                continue
+            for p in paras:
+                t = " ".join(p.text.split())
+                if t and t not in out:
+                    out.append(t)
+    return out
 
 def _row_texts(row):
     """Cell texts of a row; horizontally merged cells are listed once."""
@@ -153,27 +221,40 @@ def load_docx(path):
     except Exception as e:
         return None, f"could not be opened ({type(e).__name__}: {str(e)[:120]})"
 
-    blocks, stack = [], {}               # stack: heading level → heading text
+    blocks, stack = [], {}               # stack: heading level (0 = title) → heading text
     path_of = lambda: " > ".join(stack[k] for k in sorted(stack))
-    for child in doc.element.body.iterchildren():
+    for child in _iter_body_items(doc.element.body):
         try:
             if child.tag == qn("w:p"):
                 p = Paragraph(child, doc)
                 text = " ".join(p.text.split())
-                if not text:
-                    continue
-                lvl = _heading_level(p)
-                if lvl and len(text) <= 250:
+                lvl = _heading_level(p) if text else None
+                if lvl is not None and len(text) <= 250:
                     for k in [k for k in stack if k >= lvl]:
                         del stack[k]
                     stack[lvl] = text
-                    continue                 # headings become chunk context, not body text
-                blocks.append({"text": text, "heading": path_of(), "kind": "para"})
+                elif text:
+                    blocks.append({"text": text, "heading": path_of(), "kind": "para"})
+                for line in _textbox_lines(child):  # headings become chunk context, text boxes are body text
+                    blocks.append({"text": line, "heading": path_of(), "kind": "textbox"})
             elif child.tag == qn("w:tbl"):
                 for line in table_to_lines(Table(child, doc)):
                     blocks.append({"text": line, "heading": path_of(), "kind": "table"})
         except Exception:
             continue                         # skip a damaged element, keep the rest of the file
+
+    # Text outside the main body: footnotes, endnotes, headers and footers.
+    title = stack.get(0) or ""
+    extras = [(_EXTRA_LABELS[0], "footnote", lambda: _note_lines(doc, RT.FOOTNOTES, "footnote")),
+              (_EXTRA_LABELS[1], "endnote", lambda: _note_lines(doc, RT.ENDNOTES, "endnote")),
+              (_EXTRA_LABELS[2], "header", lambda: _header_footer_lines(doc))]
+    for label, kind, get_lines in extras:
+        try:
+            lines = get_lines()
+        except Exception:
+            continue
+        head = f"{title} > {label}" if title else label
+        blocks.extend({"text": t, "heading": head, "kind": kind} for t in lines)
     return blocks, None
 
 
@@ -382,8 +463,29 @@ class VectorStore:
 
     def add(self, chunks, vectors):
         assert len(chunks) == len(vectors)
+        self.chunks.extend(chunks)   # metadata first: a concurrent search never sees an id without a chunk
         self.index.add(vectors)
-        self.chunks.extend(chunks)
+
+    def hash_of_name(self, name):
+        """sha256 of the indexed file with this display name, or None."""
+        return next((h for h, v in self.files.items() if v["name"] == name), None)
+
+    def remove_files(self, hashes):
+        """Drop every chunk of the given files; returns the number of chunks removed."""
+        hashes = set(hashes) & set(self.files)
+        if not hashes:
+            return 0
+        keep = [i for i, c in enumerate(self.chunks) if c.get("file_hash") not in hashes]
+        index = faiss.IndexFlatIP(self.dim)
+        if keep:
+            vecs = self.index.reconstruct_n(0, self.index.ntotal)
+            index.add(np.ascontiguousarray(vecs[keep], dtype="float32"))
+        chunks = [dict(self.chunks[i], id=n) for n, i in enumerate(keep)]
+        removed = len(self.chunks) - len(chunks)
+        self.chunks, self.index = chunks, index
+        for h in hashes:
+            del self.files[h]
+        return removed
 
     def search(self, qvec, k):
         k = min(k, self.size)
@@ -429,15 +531,27 @@ class VectorStore:
 
 
 # ──────── Ingestion ────────
-def _unique_display_name(name, file_hash):
-    """Same file name but different content → add a short hash so sources stay distinguishable."""
-    if name in STORE.file_names():
+def _unique_display_name(name, file_hash, taken):
+    """Two different files with the same name in one batch → add a short hash so sources stay distinguishable."""
+    if name in taken:
         stem, ext = os.path.splitext(name)
         return f"{stem} ({file_hash[:6]}){ext}"
     return name
 
-def ingest_files(paths, save=True):
-    report, new_chunks, new_files = [], [], {}
+def _prune_missing(folder):
+    """Hashes of indexed files that came from `folder` but no longer exist there."""
+    folder = os.path.normcase(os.path.abspath(folder))
+    return {h: v["name"] for h, v in STORE.files.items()
+            if v.get("path") and os.path.normcase(os.path.dirname(v["path"])) == folder
+            and not os.path.exists(v["path"])}
+
+def ingest_files(paths, save=True, prune_dir=None):
+    """Index .docx files. A file whose name is already indexed but whose content changed replaces
+    the old version. With prune_dir, files indexed from that folder that were deleted are dropped."""
+    report, new_chunks, new_files, replaced, backfilled = [], [], {}, {}, False
+    removed = _prune_missing(prune_dir) if prune_dir else {}
+    for name in removed.values():
+        report.append(f"🗑️ {name}: no longer in {prune_dir} → removed from the index")
     for path in paths:
         name = os.path.basename(path)
         if not name.lower().endswith(".docx"):
@@ -451,7 +565,10 @@ def ingest_files(paths, save=True):
         if not data:
             report.append(f"❌ {name}: empty file (0 bytes)"); continue
         h = hashlib.sha256(data).hexdigest()
-        if h in STORE.files:
+        if h in STORE.files and h not in removed:      # (h in removed = file was renamed → re-index it)
+            if not STORE.files[h].get("path"):         # index saved by an older version: record the path
+                STORE.files[h]["path"] = os.path.abspath(path)   # so deleted files can be pruned later
+                backfilled = True
             report.append(f"⏭️ {name}: duplicate of already indexed '{STORE.files[h]['name']}'"); continue
         if h in new_files:
             report.append(f"⏭️ {name}: duplicate of '{new_files[h]['name']}' in this upload"); continue
@@ -462,24 +579,34 @@ def ingest_files(paths, save=True):
         if not blocks:
             report.append(f"⚠️ {name}: no extractable text (empty or image-only document)"); continue
 
-        display = _unique_display_name(name, h)
+        display = _unique_display_name(name, h, {v["name"] for v in new_files.values()})
+        old_h = STORE.hash_of_name(display)
+        if old_h and old_h not in removed:
+            replaced[old_h] = display                  # same name, new content → new version of that file
         chunks = chunk_blocks(blocks)
         for c in chunks:
             c["file"], c["file_hash"] = display, h
         new_chunks.extend(chunks)
-        new_files[h] = {"name": display, "n_chunks": len(chunks)}
+        new_files[h] = {"name": display, "n_chunks": len(chunks), "path": os.path.abspath(path)}
         n_tables = sum(b["kind"] == "table" for b in blocks)
-        report.append(f"✅ {display}: {len(blocks)} blocks ({n_tables} table rows) → {len(chunks)} chunks")
+        verb = "updated" if old_h else "indexed"
+        report.append(f"✅ {display} ({verb}): {len(blocks)} blocks ({n_tables} table rows) → {len(chunks)} chunks")
 
+    vecs = None
     if new_chunks:
         t0 = time.time()
-        vecs = embed_passages([embed_text(c) for c in new_chunks])
+        vecs = embed_passages([embed_text(c) for c in new_chunks])   # embed first: a failure leaves the index as it was
+        report.append(f"🧮 Embedded {len(new_chunks)} chunks in {time.time()-t0:.1f}s")
+    if replaced or removed:
+        n = STORE.remove_files(set(replaced) | set(removed))
+        report.append(f"♻️ Removed {n} outdated chunks")
+    if new_chunks:
         start = len(STORE.chunks)
         for i, c in enumerate(new_chunks):
             c["id"] = start + i
         STORE.add(new_chunks, vecs)
         STORE.files.update(new_files)
-        report.append(f"🧮 Embedded {len(new_chunks)} chunks in {time.time()-t0:.1f}s")
+    if new_chunks or replaced or removed or backfilled:
         if save and PERSIST_OK:
             try:
                 STORE.save(CONFIG["INDEX_DIR"])
@@ -654,11 +781,11 @@ def run_evaluation(out_png=None):
         for i in np.linspace(0, len(STORE.chunks) - 1, num=min(len(STORE.chunks), 8), dtype=int):
             c = STORE.chunks[int(i)]
             key = (c["file"], c["heading"])
-            if key in seen:
-                continue
+            if key in seen or c["heading"].split(" > ")[-1] in _EXTRA_LABELS:
+                continue                       # footnote/header pseudo-sections make meaningless questions
             seen.add(key)
             topic = c["heading"].split(" > ")[-1] if c["heading"] else " ".join(c["text"].split()[:12])
-            tests.append({"q": f'What do the documents say about "{topic}"?', "expect_id": c["id"]})
+            tests.append({"q": f'What do the documents say about "{topic}"?', "expect_key": key})
             if len(tests) == 2:
                 break
         tests.append({"q": "What is the recommended tyre pressure for a Boeing 747?", "expect_not_found": True})
@@ -668,8 +795,8 @@ def run_evaluation(out_png=None):
         res = answer(t["q"])
         if "expect_text" in t:
             ok = any(t["expect_text"].lower() in s["text"].lower() for s in res["sources"]); kind = "retrieval"
-        elif "expect_id" in t:
-            ok = any(s["id"] == t["expect_id"] for s in res["sources"]); kind = "retrieval"
+        elif "expect_key" in t:   # a section can span several chunks: any chunk of it counts
+            ok = any((s["file"], s["heading"]) == t["expect_key"] for s in res["sources"]); kind = "retrieval"
         else:
             ok = res["answer"] == NOT_FOUND; kind = "refusal"
         labels.append(f"Q{n} {kind}")
@@ -733,17 +860,36 @@ def init_models():
 def collect_docs(folder):
     return sorted(glob.glob(os.path.join(folder, "*.docx")))
 
-def build_index(paths, demo=False):
-    """Index files; with demo=True (and nothing else to index) a small EN/RU/UZ demo document is used."""
-    global USING_DEMO
-    if not paths and demo and STORE.size == 0:
-        os.makedirs(CONFIG["DOCS_DIR"], exist_ok=True)
-        paths = [make_demo_docx(os.path.join(CONFIG["DOCS_DIR"], "demo_handbook.docx"))]
+def build_index(paths, demo=False, force_demo=False, prune_dir=None):
+    """Index files. The small EN/RU/UZ demo document is used with force_demo=True (always, in a fresh
+    in-memory index), or with demo=True when there is nothing else to index. The demo is written to a
+    temp folder (never to DOCS_DIR) and never saved to INDEX_DIR, so it cannot leak into your index."""
+    global USING_DEMO, STORE
+    if force_demo or (demo and not paths and STORE.size == 0):
+        STORE = VectorStore(EMBED_DIM, EMBED_NAME)
+        demo_dir = tempfile.mkdtemp(prefix="rag_demo_")
+        print(ingest_files([make_demo_docx(os.path.join(demo_dir, "demo_handbook.docx"))], save=False))
         USING_DEMO = True
-    if paths:
-        print(ingest_files(paths, save=not USING_DEMO))
+    elif paths or prune_dir:
+        print(ingest_files(paths, save=True, prune_dir=prune_dir))
     else:
         print(f"Using the saved index: {STORE.size} chunks.")
+
+def drop_demo():
+    """The demo lives alone in a fresh in-memory index. Before real files are added, swap it for the
+    saved index (if any) so a later save does not overwrite the saved index with demo-less, partial data."""
+    global USING_DEMO, STORE
+    if not USING_DEMO:
+        return ""
+    USING_DEMO = False
+    STORE = VectorStore(EMBED_DIM, EMBED_NAME)
+    if PERSIST_OK and VectorStore.exists(CONFIG["INDEX_DIR"]):
+        try:
+            STORE = VectorStore.load(CONFIG["INDEX_DIR"], EMBED_NAME)
+            return f"ℹ️ Demo removed; loaded the saved index ({STORE.size} chunks)."
+        except Exception as e:
+            return f"⚠️ Demo removed; saved index not loaded ({e})."
+    return "ℹ️ Demo removed from the index."
 
 
 
@@ -774,28 +920,34 @@ def launch_ui(share=False):
         if not file_paths:
             return "⚠️ Choose at least one .docx file first.", index_status()
         paths = [p if isinstance(p, str) else p.name for p in file_paths]
-        return ingest_files(paths, save=True), index_status()
+        note = drop_demo()                     # never mix the demo into (and save it with) real files
+        log = ingest_files(paths, save=True)
+        return (f"{note}\n{log}" if note else log), index_status()
 
     def ui_reset():
-        global STORE
+        global STORE, USING_DEMO
         STORE = VectorStore(EMBED_DIM, EMBED_NAME)
+        USING_DEMO = False
         free_memory()
         return "🗑️ In-memory index cleared (the copy on disk is untouched until the next build/save).", index_status()
 
     def ui_save():
         if not PERSIST_OK:
             return "⚠️ Persistence is disabled.", index_status()
+        if USING_DEMO:
+            return "⚠️ The index holds only the demo document — it is not saved.", index_status()
         if STORE.size == 0:
             return "⚠️ Nothing to save.", index_status()
         STORE.save(CONFIG["INDEX_DIR"])
         return f"💾 Saved {STORE.size} chunks to {CONFIG['INDEX_DIR']}", index_status()
 
     def ui_load():
-        global STORE
+        global STORE, USING_DEMO
         if not (PERSIST_OK and VectorStore.exists(CONFIG["INDEX_DIR"])):
             return "⚠️ No saved index found on disk.", index_status()
         try:
             STORE = VectorStore.load(CONFIG["INDEX_DIR"], EMBED_NAME)
+            USING_DEMO = False
             return f"📂 Loaded {STORE.size} chunks from disk.", index_status()
         except Exception as e:
             return f"❌ {e}", index_status()
@@ -831,12 +983,15 @@ def launch_ui(share=False):
                 gr.Markdown("### Sources used")
                 sources_box = gr.Markdown()
 
-        build_btn.click(ui_build, [files_in], [log_box, status_md])
-        reset_btn.click(ui_reset, None, [log_box, status_md])
-        save_btn.click(ui_save, None, [log_box, status_md])
-        load_btn.click(ui_load, None, [log_box, status_md])
-        ask_btn.click(ui_ask, [q_box, topk_sl, rr_cb], [answer_md, sources_box])
-        q_box.submit(ui_ask, [q_box, topk_sl, rr_cb], [answer_md, sources_box])
+        # One shared concurrency group: build/reset/save/load and ask run strictly one at a time, so the
+        # index is never swapped or extended mid-search and two jobs never share the GPU.
+        one_at_a_time = dict(concurrency_id="rag", concurrency_limit=1)
+        build_btn.click(ui_build, [files_in], [log_box, status_md], **one_at_a_time)
+        reset_btn.click(ui_reset, None, [log_box, status_md], **one_at_a_time)
+        save_btn.click(ui_save, None, [log_box, status_md], **one_at_a_time)
+        load_btn.click(ui_load, None, [log_box, status_md], **one_at_a_time)
+        ask_btn.click(ui_ask, [q_box, topk_sl, rr_cb], [answer_md, sources_box], **one_at_a_time)
+        q_box.submit(ui_ask, [q_box, topk_sl, rr_cb], [answer_md, sources_box], **one_at_a_time)
 
 
     demo.queue(default_concurrency_limit=1).launch(share=share, debug=False, show_error=True)
@@ -865,7 +1020,8 @@ def switch_llm(name):
 def main():
     ap = argparse.ArgumentParser(description="Local RAG over .docx files")
     ap.add_argument("--docs", help="folder (or single .docx) to index; default: ./docs if it has .docx files")
-    ap.add_argument("--demo", action="store_true", help="index a small built-in demo document if nothing else is available")
+    ap.add_argument("--demo", action="store_true",
+                    help="use only a small built-in demo document (in memory; your saved index is not touched)")
     ap.add_argument("--evaluate", action="store_true", help="run the self-test and save results/evaluation.png")
     ap.add_argument("--ask", help="ask one question and exit")
     ap.add_argument("--no-ui", action="store_true", help="do not launch the Gradio UI")
@@ -876,12 +1032,18 @@ def main():
     CONFIG["USE_RERANKER"] = args.reranker or CONFIG["USE_RERANKER"]
     init_models()
 
-    paths = []
-    if args.docs:
-        paths = [args.docs] if args.docs.lower().endswith(".docx") else collect_docs(args.docs)
+    paths, folder = [], None
+    if args.demo:
+        pass                                   # demo only: do not touch docs/ or the saved index
+    elif args.docs and args.docs.lower().endswith(".docx"):
+        paths = [args.docs]
+    elif args.docs:
+        folder = args.docs
     elif os.path.isdir(CONFIG["DOCS_DIR"]):
-        paths = collect_docs(CONFIG["DOCS_DIR"])
-    build_index(paths, demo=args.demo or args.evaluate)
+        folder = CONFIG["DOCS_DIR"]
+    if folder:
+        paths = collect_docs(folder)           # files deleted from the folder are pruned from the index
+    build_index(paths, demo=args.evaluate, force_demo=args.demo, prune_dir=folder)
 
     if args.ask:
         res = answer(args.ask)
