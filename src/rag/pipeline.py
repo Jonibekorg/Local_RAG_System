@@ -81,6 +81,31 @@ class RAG:
         models.vram_report("after init")
         return rag
 
+    @classmethod
+    def load_api(cls, cfg=None, index_dir="default", storage_label="disk"):
+        """No GPU needed: the LLM runs through an OpenAI-compatible API (rag.api_llm), the embedder and
+        the optional reranker run on CPU (or GPU if there is one). Needs LLM_API_KEY in the environment."""
+        from . import models
+        from .api_llm import ApiLLM
+        cfg = CONFIG if cfg is None else cfg
+        llm = ApiLLM(cfg)
+        embedder = models.LocalEmbedder(cfg)
+        rag = cls(llm, embedder, models.LazyReranker(cfg), cfg, index_dir, storage_label,
+                  release_memory=models.free_memory, is_oom=models.is_oom)
+        if cfg["AUTO_LOAD_SAVED_INDEX"] and rag.has_saved_index():
+            print(rag.load_saved())
+        models.vram_report("after init")
+        return rag
+
+    @classmethod
+    def load(cls, cfg=None, **kw):
+        """Pick the backend from cfg["LLM_BACKEND"] ("local" or "api")."""
+        cfg = CONFIG if cfg is None else cfg
+        backend = (cfg.get("LLM_BACKEND") or "local").lower()
+        if backend not in ("local", "api"):
+            raise ValueError(f'LLM_BACKEND must be "local" or "api", got {backend!r}')
+        return (cls.load_api if backend == "api" else cls.load_local)(cfg, **kw)
+
     # ── helpers ──
     def new_store(self):
         return VectorStore(self.embedder.dim, self.embedder.name)
@@ -248,7 +273,12 @@ class RAG:
         return msg
 
     def switch_llm(self, name):
-        """e.g. rag.switch_llm('Qwen/Qwen2.5-3B-Instruct'). The index stays valid (same tokenizer family)."""
+        """e.g. rag.switch_llm('Qwen/Qwen2.5-3B-Instruct'). The index stays valid (same tokenizer family).
+        With the API backend, `name` is the provider's model id; the tokenizer is reused."""
+        if getattr(self.llm, "is_remote", False):
+            from .api_llm import ApiLLM
+            self.llm = ApiLLM(self.cfg, model=name, client=self.llm.client, tokenizer=self.llm.tokenizer)
+            return
         from . import models
         self.llm.unload()
         self.llm = None

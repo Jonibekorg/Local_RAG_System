@@ -1,21 +1,30 @@
 """
 Local RAG over .docx files — command-line entry point.
 
-100% local: BAAI/bge-m3 embeddings -> FAISS (cosine) -> optional bge-reranker-v2-m3
--> Qwen2.5-7B-Instruct (4-bit NF4) -> Gradio UI. No hosted APIs.
+BAAI/bge-m3 embeddings -> FAISS (cosine) -> optional bge-reranker-v2-m3 -> Qwen -> Gradio UI.
+Two LLM backends:
+  local (default): Qwen2.5-7B-Instruct (4-bit NF4) on your GPU — 100% local, no hosted APIs.
+  api:             hosted Qwen through an OpenAI-compatible API — no GPU needed (for deployment).
 
 Usage (from the project root):
     python src/main.py --docs docs/                 # index docs, then launch the UI
     python src/main.py --docs docs/ --evaluate      # index docs, run self-test, save results/evaluation.png
     python src/main.py --ask "Your question?"       # one-off question using the saved index
     python src/main.py --demo --evaluate            # built-in demo document (no files needed)
+    python src/main.py --backend api --docs docs/   # no GPU: LLM via API (needs LLM_API_KEY, see .env.example)
 
-Requires an NVIDIA GPU (>= 8 GB VRAM recommended). No GPU? Use notebooks/experiments.ipynb on Colab.
+The local backend needs an NVIDIA GPU (>= 8 GB VRAM). No GPU? Use --backend api, or the Colab notebook.
 The pipeline lives in the `rag` package next to this file; settings are in rag/config.py.
 """
 import os, sys, argparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+try:                                       # optional: read LLM_API_KEY etc. from a .env file
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+except ImportError:
+    pass
 
 from rag.config import CONFIG
 from rag.loader import collect_docs
@@ -31,6 +40,8 @@ def parse_args(argv=None):
     ap.add_argument("--no-ui", action="store_true", help="do not launch the Gradio UI")
     ap.add_argument("--share", action="store_true", help="create a public gradio.live link")
     ap.add_argument("--reranker", action="store_true", help="enable the cross-encoder reranker")
+    ap.add_argument("--backend", choices=["local", "api"], default=None,
+                    help="LLM backend: local GPU or hosted API (default: $LLM_BACKEND, else local)")
     ap.add_argument("--auth", default=os.environ.get("RAG_AUTH"),
                     help="UI login as user:password (default: $RAG_AUTH); recommended with --share")
     args = ap.parse_args(argv)
@@ -49,9 +60,11 @@ def parse_args(argv=None):
 def main(argv=None):
     args = parse_args(argv)
     CONFIG["USE_RERANKER"] = args.reranker or CONFIG["USE_RERANKER"]
+    if args.backend:
+        CONFIG["LLM_BACKEND"] = args.backend
 
     from rag.pipeline import RAG
-    rag = RAG.load_local(CONFIG)
+    rag = RAG.load(CONFIG)
 
     paths, folder = [], None
     if args.demo:

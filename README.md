@@ -1,8 +1,14 @@
 # Local RAG over `.docx` files
 
-Ask questions about your Word documents — **100% local, no hosted APIs**.
+Ask questions about your Word documents — **100% local on a GPU**, or **deployable without a GPU** using a hosted Qwen API.
 
-`BAAI/bge-m3` embeddings → FAISS (cosine) → optional `bge-reranker-v2-m3` → `Qwen2.5-7B-Instruct` (4-bit NF4) → Gradio UI.
+`BAAI/bge-m3` embeddings → FAISS (cosine) → optional `bge-reranker-v2-m3` → Qwen → Gradio UI.
+
+| LLM backend | Where Qwen runs | Needs | Privacy |
+|---|---|---|---|
+| `local` (default) | `Qwen2.5-7B-Instruct`, 4-bit NF4, on your GPU | NVIDIA GPU or Colab T4 | nothing leaves the machine |
+| `api` | hosted Qwen via any OpenAI-compatible API (OpenRouter, DashScope, …) | an API key, CPU only | retrieved passages are sent to the API provider |
+
 Answers come only from the retrieved passages, with `[n]` citations; if the answer isn't in the documents, it says so.
 Works with English, Russian and Uzbek questions.
 
@@ -11,7 +17,9 @@ Works with English, Russian and Uzbek questions.
 ```
 Local_RAG_System/
 ├── README.md
-├── requirements.txt
+├── requirements.txt         # GPU / Colab install (local backend)
+├── requirements-api.txt     # no-GPU install (api backend, deployment)
+├── .env.example             # API settings template — copy to .env
 ├── .gitignore
 ├── src/
 │   ├── main.py              # command-line entry point (index, ask, evaluate, launch the UI)
@@ -20,7 +28,8 @@ Local_RAG_System/
 │       ├── loader.py        # .docx → text blocks (paragraphs, tables, text boxes, notes, headers)
 │       ├── chunker.py       # token-budgeted chunks with heading context
 │       ├── store.py         # FAISS vector store + save/load
-│       ├── models.py        # LLM / embedder / reranker wrappers (the only torch code)
+│       ├── models.py        # local LLM / embedder / reranker wrappers (the only torch code)
+│       ├── api_llm.py       # hosted LLM backend (OpenAI-compatible API), same interface as LocalLLM
 │       ├── pipeline.py      # the RAG object: ingest → retrieve → prompt → answer
 │       ├── evaluate.py      # self-test + results/evaluation.png
 │       └── ui.py            # Gradio UI
@@ -57,9 +66,30 @@ Useful flags: `--reranker`, `--share` (public link), `--auth user:password` (UI 
 `--share` makes your documents reachable by anyone with the link — always combine it with `--auth`.
 Settings (chunk size, top-k, models, `MIN_SCORE`, …) are in the `CONFIG` dict in `src/rag/config.py`.
 
+## Option C — No GPU / deployment (API backend)
+
+The embedder (and optional reranker) run on CPU; only answer generation goes to a hosted Qwen.
+Only the Qwen **tokenizer** is downloaded (a few MB), so chunking — and indexes built with the local backend — stay identical.
+
+```bash
+pip install -r requirements-api.txt
+cp .env.example .env            # then put your key in LLM_API_KEY (free key: https://openrouter.ai/keys)
+python src/main.py --backend api --docs docs/
+```
+
+Settings (environment variables, or `.env`): `LLM_BACKEND`, `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_API_MODEL`, `RAG_AUTH`.
+Any OpenAI-compatible provider works — change `LLM_BASE_URL` and `LLM_API_MODEL`.
+
+- **Hugging Face Spaces (Gradio, free CPU):** use `requirements-api.txt` as the Space's `requirements.txt` and set
+  `LLM_BACKEND=api`, `LLM_API_KEY` and `RAG_AUTH` in the Space's **Secrets** — never commit the key.
+- **Free tiers are rate-limited.** Questions below `MIN_SCORE` never call the API, but `--evaluate` and evaluation
+  tools (e.g. EvalForge) send many requests — keep test sets small and cache answers.
+- **Privacy:** with `api`, the passages retrieved for each question are sent to the provider, and free tiers may log prompts.
+  Use the `local` backend for confidential documents.
+
 ## Notes
 
-- First run downloads ~17 GB of models from Hugging Face.
+- First run of the local backend downloads ~17 GB of models from Hugging Face (the API backend only ~2 GB: embedder + tokenizer).
 - Your documents and the saved index (`docs/`, `index_store/`) are git-ignored so private data is not pushed.
 - Changing the embedder or chunk size requires re-indexing.
 - Re-running on `docs/` keeps the index in sync: edited files replace their old version, deleted files are removed.
@@ -70,6 +100,6 @@ Settings (chunk size, top-k, models, `MIN_SCORE`, …) are in the `CONFIG` dict 
 The tests use fake models, so they run on any machine without a GPU or torch:
 
 ```bash
-pip install numpy faiss-cpu==1.12.0 python-docx==1.2.0   # + gradio / matplotlib to run the UI and chart tests
+pip install numpy faiss-cpu==1.12.0 python-docx==1.2.0 openai   # + gradio / matplotlib to run the UI and chart tests
 cd tests && python -m unittest
 ```

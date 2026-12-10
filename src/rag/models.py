@@ -2,7 +2,7 @@
 
 The pipeline (rag.pipeline.RAG) talks to these objects through a small interface, so tests can pass
 fakes instead:
-    LocalLLM:      .name, .tokenizer, .ctx_limit, .generate(messages) -> (text, n_prompt, n_new)
+    LocalLLM:      (or rag.api_llm.ApiLLM) .name, .tokenizer, .ctx_limit, .generate(messages) -> (text, n_prompt, n_new)
     LocalEmbedder: .name, .dim, .embed_passages(texts), .embed_query(text)
     LazyReranker:  .predict(pairs) -> scores, .unload()
 """
@@ -14,7 +14,7 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 warnings.filterwarnings("ignore", category=UserWarning, module="transformers")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
-DEVICE = "cuda"
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"   # embedder / reranker also run on CPU (API backend)
 
 
 def free_memory():
@@ -30,6 +30,14 @@ def is_oom(exc):
 
 
 def vram_report(tag=""):
+    if not torch.cuda.is_available():
+        try:
+            import psutil
+            vm = psutil.virtual_memory()
+            print(f"[RAM {tag}] used {vm.used/1024**3:.1f} / {vm.total/1024**3:.1f} GB (no GPU)")
+        except Exception:
+            pass
+        return
     free_b, total_b = torch.cuda.mem_get_info()
     alloc = torch.cuda.memory_allocated() / 1024**3
     reserved = torch.cuda.memory_reserved() / 1024**3
@@ -136,7 +144,8 @@ class LocalEmbedder:
             try:
                 print(f"⏳ Loading embedder {name} …")
                 model = SentenceTransformer(name, device=DEVICE)
-                model.half()
+                if DEVICE == "cuda":
+                    model.half()                       # fp16 only on GPU; CPU stays fp32
                 model.max_seq_length = 1024 if "bge-m3" in name.lower() else 512
                 self.model, self.name = model, name
                 break
@@ -180,7 +189,8 @@ class LazyReranker:
             from sentence_transformers import CrossEncoder
             print(f"⏳ Loading reranker {self.cfg['RERANK_MODEL']} …")
             self.model = CrossEncoder(self.cfg["RERANK_MODEL"], device=DEVICE, max_length=1024)
-            self.model.model.half()
+            if DEVICE == "cuda":
+                self.model.model.half()
             vram_report("after reranker")
         return self.model.predict(pairs, batch_size=8, show_progress_bar=False)
 
