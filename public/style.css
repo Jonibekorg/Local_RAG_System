@@ -29,10 +29,10 @@ button:disabled{opacity:.5;cursor:default}
 .cite:hover{background:#c9ea1e}
 .found{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px}
 .found caption,.found p{margin:0 0 4px;font-size:14px;color:var(--soft)}
-.found button{display:grid;grid-template-columns:26px minmax(0,1fr) 72px 40px;gap:8px;align-items:center;width:100%;min-height:36px;padding:4px 0;border:0;background:none;text-align:left;font-size:14px;cursor:pointer}
+.found button{display:grid;grid-template-columns:26px minmax(0,1fr) 40px;gap:8px;align-items:center;width:100%;min-height:36px;padding:4px 0;border:0;background:none;text-align:left;font-size:14px;cursor:pointer}
 .found button:hover .t{text-decoration:underline}.found .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .found .n{display:grid;place-items:center;height:22px;border-radius:3px;font-weight:700;border:1px solid var(--rule)}.found .cited .n{background:var(--mark);border-color:var(--mark);color:#16182a}
-.found .b{height:6px;background:var(--rule)}.found .b i{display:block;height:100%;background:var(--link)}.found .s{font-variant-numeric:tabular-nums;color:var(--soft)}
+.found .s{font-variant-numeric:tabular-nums;color:var(--soft)}
 .note{font-size:14px;color:var(--soft);margin:10px 0 0}
 details{margin-top:auto;border-top:1px solid var(--rule);padding-top:4px}summary{cursor:pointer;font-weight:600;padding:12px 0}
 details ol{margin:0;padding-left:22px}details li+li{margin-top:8px}details p{font-size:15px;color:var(--soft)}

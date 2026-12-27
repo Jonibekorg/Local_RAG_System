@@ -89,8 +89,7 @@ function drawAnswers() {
       list.append(el('p', '', none ? 'Closest passages, none of which answers this' : 'Passages the search found, with their similarity to the question'));
       for (const s of qa.sources) {
         const c = doc.chunks.find(c => c.id === s.id), b = el('button', s.cited ? 'cited' : ''); b.type = 'button';
-        const bar = el('span', 'b'), fill = el('i'); fill.style.width = Math.max(0, Math.min(1, s.score)) * 100 + '%'; bar.append(fill);
-        b.append(el('span', 'n', s.rank), el('span', 't', c.heading.includes(' > ') ? c.heading.split(' > ').pop() : c.text), bar, el('span', 's', s.score.toFixed(2)));
+        b.append(el('span', 'n', s.rank), el('span', 't', c.heading.includes(' > ') ? c.heading.split(' > ').pop() : c.text), el('span', 's', s.score.toFixed(2)));
         b.onclick = () => { open = qa; mark(qa, s.rank); }; list.append(b);
       }
       box.append(list);

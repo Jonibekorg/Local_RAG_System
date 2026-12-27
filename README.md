@@ -14,6 +14,8 @@ Works with English, Russian and Uzbek questions.
 
 ## Online demo
 
+**[Try it: ask-word-document.vercel.app](https://ask-word-document.vercel.app)**
+
 `api/` and `public/` are a small web version for Vercel: upload a `.docx`, ask in English, Russian or Uzbek, and see the
 cited passages highlighted in the document. It runs the same `src/rag` pipeline with lighter parts, so it fits a free server:
 
