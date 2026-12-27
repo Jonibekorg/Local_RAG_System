@@ -2,36 +2,28 @@
 
 Same interface as rag.models, so the pipeline does not change. The embedder is
 CONFIG["EMBED_FALLBACK"] (multilingual-e5-base) as an int8 ONNX export: about 280 MB, no GPU, no torch.
-Files are downloaded from Hugging Face once per server instance and cached in a temp folder.
+Files are read from Hugging Face into memory once per server instance; serverless disks are too small.
 """
-import os, shutil, tempfile, urllib.request
+import urllib.request
 import numpy as np
 
 HUB = "https://huggingface.co/{repo}/resolve/main/{path}"
-CACHE = os.path.join(tempfile.gettempdir(), "rag_models")
 
 
-def hub_file(repo, path):
-    """Local path of a Hugging Face file, downloaded on first use."""
-    dst = os.path.join(CACHE, repo.replace("/", "--"), path.replace("/", "--"))
-    if not os.path.exists(dst):
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(dst))
-        try:
-            with os.fdopen(fd, "wb") as out, urllib.request.urlopen(HUB.format(repo=repo, path=path), timeout=60) as r:
-                shutil.copyfileobj(r, out, 1 << 20)
-            os.replace(tmp, dst)                 # a half-finished download never looks complete
-        finally:
-            if os.path.exists(tmp):
-                os.remove(tmp)
-    return dst
+def hub_bytes(repo, path):
+    """Contents of a Hugging Face file, checked against the announced size."""
+    with urllib.request.urlopen(HUB.format(repo=repo, path=path), timeout=60) as r:
+        size, data = r.headers.get("Content-Length"), r.read()
+    if size and int(size) != len(data):
+        raise OSError(f"incomplete download of {repo}/{path}")
+    return data
 
 
 class HubTokenizer:
     """The Qwen tokenizer without transformers: the three methods the pipeline uses."""
     def __init__(self, repo):
         from tokenizers import Tokenizer
-        self.tok = Tokenizer.from_file(hub_file(repo, "tokenizer.json"))
+        self.tok = Tokenizer.from_str(hub_bytes(repo, "tokenizer.json").decode("utf-8"))
 
     def encode(self, text, add_special_tokens=False):
         return self.tok.encode(text, add_special_tokens=add_special_tokens).ids
@@ -54,10 +46,10 @@ class OnnxEmbedder:
         import onnxruntime as ort
         from tokenizers import Tokenizer
         self.dim = dim
-        self.tok = Tokenizer.from_file(hub_file(repo, "tokenizer.json"))
+        self.tok = Tokenizer.from_str(hub_bytes(repo, "tokenizer.json").decode("utf-8"))
         self.tok.enable_truncation(self.max_seq_length)
         self.tok.no_padding()
-        self.session = ort.InferenceSession(hub_file(repo, weights), providers=["CPUExecutionProvider"])
+        self.session = ort.InferenceSession(hub_bytes(repo, weights), providers=["CPUExecutionProvider"])
         self.inputs = {i.name for i in self.session.get_inputs()}
 
     def _embed(self, text):
