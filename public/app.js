@@ -3,9 +3,9 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const SAMPLES = [
   'How many days per week can I work from home?',
+  'How many vacation days do employees get?',
   'Сколько дней отпуска положено сотруднику?',
   'Tushlik tanaffusi soat nechada?',
-  'What is the budget for a laptop?',
   'What is the tyre pressure of a Boeing 747?'
 ];
 const BATCH = 6;
@@ -103,9 +103,9 @@ function show(qa, quiet) { log = [qa, ...log.filter(x => x.question !== qa.quest
 async function ask(question) {
   question = question.trim();
   if (!question) { $('q').focus(); return say('Type a question first.'); }
-  if (busy || !doc?.vectors) return;
-  const id = job, saved = doc.sample && (window.DEMO?.answers || []).find(a => a.question === question);
+  const id = job, saved = doc.sample && (doc.answers || []).find(a => a.question === question);
   if (saved) { say(''); return show({ ...saved, saved: true }); }
+  if (busy || !doc?.vectors) return;
   lock(true); say('Searching the document and writing an answer.');
   const slow = setTimeout(() => say('Still working. The first question after a quiet period takes longer, because the server has to start.'), 6000);
   try {
@@ -114,27 +114,27 @@ async function ask(question) {
   } catch (e) { if (id === job) say(e.message, true); }
   clearTimeout(slow); if (id === job) lock(false);
 }
-function lock(on) { busy = on; $('go').disabled = on; for (const b of $('samples').children) b.disabled = on; }
+function lock(on) { busy = on; $('go').disabled = on; }
 
 /* ---------- opening a document ---------- */
 async function use(next, vectors) {
-  const id = ++job; doc = next; log = []; open = null; drawAnswers(); drawPaper(); lock(true);
+  const id = ++job; doc = next; log = []; open = null; drawAnswers(); drawPaper(); lock(true); say('');
+  if (doc.answers) show({ ...doc.answers[0], saved: true }, true);   // saved answers work while the index loads
   try {
     if (!vectors) {
       vectors = [];
       for (let i = 0; i < doc.chunks.length; i += BATCH) {
-        say(i ? `Indexing the document, ${i} of ${doc.chunks.length} passages done.` : 'Indexing the document.');
+        if (!doc.sample) say(i ? `Indexing the document, ${i} of ${doc.chunks.length} passages done.` : 'Indexing the document.');
         vectors.push(...(await api('embed', { chunks: doc.chunks.slice(i, i + BATCH).map(pick) })).vectors);
         if (id !== job) return;
       }
     }
-    doc.vectors = vectors; lock(false); say(doc.sample ? '' : 'Ready. Ask anything about this document.');
+    doc.vectors = vectors; lock(false); if (!doc.sample) say('Ready. Ask anything about this document.');
   } catch (e) { if (id === job) say(e.message, true); }
 }
 async function sample() {
   const D = window.DEMO;
-  await use({ ...D.doc, sample: true }, D.vectors);
-  if (D.answers?.[0]) show({ ...D.answers[0], saved: true }, true);
+  await use({ ...D.doc, answers: D.answers, sample: true }, D.vectors);
 }
 async function upload(f) {
   if (!/\.docx$/i.test(f.name)) return say('Only .docx files work here. Open the file in Word and save it as .docx first.', true);

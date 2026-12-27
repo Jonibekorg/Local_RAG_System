@@ -8,9 +8,9 @@ import json, os, sys, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCX = os.path.join(ROOT, "public", "sample_handbook.docx")
-QUESTIONS = ["How many days per week can I work from home?", "Сколько дней отпуска положено сотруднику?",
-             "Tushlik tanaffusi soat nechada?", "What is the budget for a laptop?",
-             "What is the tyre pressure of a Boeing 747?"]
+QUESTIONS = ["How many days per week can I work from home?", "How many vacation days do employees get?",
+             "Сколько дней отпуска положено сотруднику?",
+             "Tushlik tanaffusi soat nechada?", "What is the tyre pressure of a Boeing 747?"]
 
 
 def make_sample(path):
