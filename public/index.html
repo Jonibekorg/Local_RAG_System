@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ask your Word document</title>
+<meta name="description" content="Upload a Word file and ask it questions in English, Russian or Uzbek. Every answer points to the passage it came from.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="desk">
+  <section class="ask" aria-label="Questions and answers">
+    <header>
+      <h1>Ask your Word document</h1>
+      <p>Ask in English, Russian or Uzbek. Every answer points to the passage it came from.</p>
+    </header>
+
+    <form id="form">
+      <label for="q">Your question about <b id="docname">the sample handbook</b></label>
+      <div class="field"><textarea id="q" rows="2" maxlength="500" placeholder="How many days can I work from home?"></textarea><button id="go">Ask</button></div>
+    </form>
+    <div><label id="own" for="file">Open your own .docx</label></div>
+    <div class="samples" id="samples" role="group" aria-label="Sample questions"></div>
+    <p id="status" role="status"></p>
+    <div id="answers" aria-live="polite"></div>
+
+    <details id="how"><summary>How an answer is made</summary>
+      <ol>
+        <li><b>Read.</b> The text, tables, text boxes and footnotes are taken out of the Word file and cut into passages that keep their headings.</li>
+        <li><b>Search.</b> A multilingual model turns each passage and the question into vectors, and FAISS finds the closest passages, even across languages.</li>
+        <li><b>Answer.</b> Qwen reads only those passages and must cite them. If the answer isn't there, it has to say so.</li>
+      </ol>
+      <p>The full project runs entirely on one GPU with bge-m3 embeddings, Qwen2.5-7B and an optional reranker, so nothing leaves the machine. This online version uses smaller hosted parts: multilingual-e5-base and Qwen3.8 27B on Groq. The pipeline code is the same and is covered by automated tests.</p>
+    </details>
+    <footer>
+      <p>Your file is read on the server and not stored there. Your browser keeps the text until you close the page. The passages used for an answer are sent to Groq, so don't upload confidential documents.</p>
+      <p>Built by Jonibek Ergashev. <a href="https://github.com/Jonibekorg/Local_RAG_System">Code on GitHub</a></p>
+    </footer>
+  </section>
+
+  <section class="reader" aria-label="Document" id="reader">
+    <div class="tools"><label class="up">Open a .docx file<input type="file" id="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><button id="back" hidden>Use the sample</button><span id="size"></span></div>
+    <article class="paper" id="paper" tabindex="0" aria-label="Document text"><p class="wait">Opening the sample handbook.</p></article>
+  </section>
+</main>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

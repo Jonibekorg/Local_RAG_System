@@ -12,10 +12,13 @@ Settings (environment variables override CONFIG):
     LLM_API_KEY    required, never put it in the code or the repo (.env / host "secrets")
     LLM_BASE_URL   default https://openrouter.ai/api/v1  (DashScope, Groq, HF router … also work)
     LLM_API_MODEL  default a free Qwen model on OpenRouter
+    LLM_REASONING_EFFORT  optional, e.g. "none" to switch off thinking (Groq's Qwen models)
 
 Privacy: unlike the local backend, the retrieved passages of your documents are sent to the provider.
 """
-import os
+import os, re
+
+_THINK_RE = re.compile(r"<think>.*?</think>", re.S)      # some hosts return the reasoning inside the answer
 
 
 class ApiLLM:
@@ -51,16 +54,22 @@ class ApiLLM:
         return OpenAI(base_url=os.getenv("LLM_BASE_URL") or cfg["LLM_BASE_URL"], api_key=key,
                       timeout=cfg.get("API_TIMEOUT_S", 60), max_retries=cfg.get("API_MAX_RETRIES", 3))
 
+    @staticmethod
+    def _extra():
+        effort = os.getenv("LLM_REASONING_EFFORT", "").strip()
+        return {"extra_body": {"reasoning_effort": effort}} if effort else {}
+
     def generate(self, messages):
         resp = self.client.chat.completions.create(
             model=self.name,
             messages=messages,
             temperature=0,                              # as close to greedy as an API allows
             max_tokens=self.cfg["MAX_NEW_TOKENS"],
+            **self._extra(),
         )
         if not getattr(resp, "choices", None):
             raise RuntimeError(f"The API returned no answer (model {self.name}). Check the model name and your quota.")
-        text = (resp.choices[0].message.content or "").strip()
+        text = _THINK_RE.sub("", resp.choices[0].message.content or "").strip()
         usage = getattr(resp, "usage", None)
         n_in = getattr(usage, "prompt_tokens", None) or 0
         n_out = getattr(usage, "completion_tokens", None) or 0

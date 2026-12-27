@@ -12,6 +12,22 @@ Ask questions about your Word documents — **100% local on a GPU**, or **deploy
 Answers come only from the retrieved passages, with `[n]` citations; if the answer isn't in the documents, it says so.
 Works with English, Russian and Uzbek questions.
 
+## Online demo
+
+`api/` and `public/` are a small web version for Vercel: upload a `.docx`, ask in English, Russian or Uzbek, and see the
+cited passages highlighted in the document. It runs the same `src/rag` pipeline with lighter parts, so it fits a free server:
+
+| Part | Full project | Online demo |
+|---|---|---|
+| Embeddings | `bge-m3` (GPU or CPU) | `multilingual-e5-base`, int8 ONNX, on the server's CPU |
+| Answers | Qwen2.5-7B on your GPU, or any API | Qwen3.8 27B through Groq's API |
+| Reranker | optional | not included |
+| Index | saved on disk | kept in the visitor's browser, nothing stored on the server |
+
+Deploy your own: import the repository in Vercel and add the environment variable `LLM_API_KEY` (a free
+[Groq key](https://console.groq.com/keys)). `python scripts/build_web_demo.py https://your-app.vercel.app` rebuilds the
+saved sample document, index and answers.
+
 ## Project structure
 
 ```
@@ -33,6 +49,9 @@ Local_RAG_System/
 │       ├── pipeline.py      # the RAG object: ingest → retrieve → prompt → answer
 │       ├── evaluate.py      # self-test + results/evaluation.png
 │       └── ui.py            # Gradio UI
+├── api/                     # web API for the online demo (Vercel function)
+├── public/                  # web page for the online demo
+├── scripts/build_web_demo.py
 ├── tests/                   # CPU-only tests with fake models (no GPU needed)
 ├── notebooks/
 │   └── experiments.ipynb    # Google Colab driver (free T4 GPU): clones this repo, uses src/rag
