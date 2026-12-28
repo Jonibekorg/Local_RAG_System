@@ -1,0 +1,1792 @@
+{
+  "llm": "qwen/qwen3.8-27b",
+  "embedder": "BAAI/bge-m3",
+  "reranker": false,
+  "top_k": 5,
+  "chunk_tokens": 500,
+  "chunks": 26,
+  "summary": {
+    "Correct (all questions)": [
+      36,
+      39
+    ],
+    "Evidence retrieved": [
+      31,
+      31
+    ],
+    "Correct answer (answerable)": [
+      28,
+      31
+    ],
+    "Evidence cited (when answered)": [
+      28,
+      28
+    ],
+    "Correct refusal (unanswerable)": [
+      8,
+      8
+    ],
+    "Wrong refusal (answerable)": [
+      3,
+      31
+    ],
+    "Correct, lang=en": [
+      12,
+      13
+    ],
+    "Correct, lang=ru": [
+      13,
+      13
+    ],
+    "Correct, lang=uz": [
+      11,
+      13
+    ],
+    "Correct, type=single": [
+      3,
+      3
+    ],
+    "Correct, type=update": [
+      6,
+      6
+    ],
+    "Correct, type=multi": [
+      7,
+      7
+    ],
+    "Correct, type=unanswerable": [
+      8,
+      8
+    ],
+    "Correct, type=similar": [
+      7,
+      7
+    ],
+    "Correct, type=calc": [
+      4,
+      7
+    ],
+    "Correct, type=table": [
+      1,
+      1
+    ]
+  },
+  "questions": [
+    {
+      "id": "en-01",
+      "lang": "en",
+      "type": "single",
+      "question": "My work phone was stolen at the airport. How quickly must I report it to the security desk?",
+      "reference": "Within 2 hours of noticing it.",
+      "got": "You must report the stolen device to the security desk within 2 hours of being noticed [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy",
+          "score": 0.619,
+          "cited": true
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.593,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.548,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.523,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.509,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-02",
+      "lang": "en",
+      "type": "update",
+      "question": "In December 2026, how much is reimbursed per kilometre for using a private car on business travel?",
+      "reference": "0.35 EUR per km (raised from 0.30 EUR on 1 March 2026).",
+      "got": "In December 2026, the reimbursement rate for using a private car on business travel is 0.35 EUR per kilometre. This rate is effective from 1 March 2026, as stated in the policy updates [3].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.62,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.55,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.539,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.534,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.511,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-03",
+      "lang": "en",
+      "type": "multi",
+      "question": "A software engineer loses their standard workstation laptop through negligence. How many euros must they contribute to the replacement?",
+      "reference": "780 EUR: 30% of the 2,600 EUR standard budget.",
+      "got": "The software engineer must contribute 780 EUR.\n\nAccording to the IT & Information Security Policy, the standard budget for a software engineer's main device (16-inch workstation laptop) is 2,600 EUR [1]. The Employee Handbook states that if company equipment is lost or damaged through the employee's negligence, the employee contributes 30% of the equipment's standard budget towards the replacement [2]. Calculating 30% of 2,600 EUR results in 780 EUR.",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.63,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.545,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.469,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.445,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy",
+          "score": 0.444,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-04",
+      "lang": "en",
+      "type": "unanswerable",
+      "question": "What percentage of salary does Kestrel contribute to employees' pensions?",
+      "reference": "Not in the documents: pensions are never mentioned.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": null,
+      "answer": true,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.592,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook > 4. Leave",
+          "score": 0.586,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.582,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.58,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.574,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-05",
+      "lang": "en",
+      "type": "update",
+      "question": "How many days per week could an office employee who had finished probation work remotely in February 2026?",
+      "reference": "2 days: the increase to 3 days only started on 1 March 2026.",
+      "got": "In February 2026, an office employee who had finished probation could work remotely up to two days per week. The policy update increasing this limit to three days per week became effective on 1 March 2026 [1][2].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.641,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.537,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.533,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.529,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.51,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-06",
+      "lang": "en",
+      "type": "similar",
+      "question": "I slipped in the warehouse and bruised my arm. Within how many hours must this be recorded in the HSE incident form?",
+      "reference": "Within 24 hours (it must also be reported to the shift manager immediately).",
+      "got": "It must be recorded within 24 hours [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.627,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.518,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.507,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook > 4. Leave",
+          "score": 0.491,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.486,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-07",
+      "lang": "en",
+      "type": "similar",
+      "question": "I am still in my probation period and want to resign. How much notice do I have to give?",
+      "reference": "One week.",
+      "got": "During the probation period, you must give one week of notice to end the contract [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.609,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook > 7. Code of conduct",
+          "score": 0.521,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.517,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.515,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.505,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-08",
+      "lang": "en",
+      "type": "calc",
+      "question": "I have a 10-hour travel day in another EU country and lunch is included in the conference ticket. How many euros of per diem do I get for that day?",
+      "reference": "18 EUR: 50% of 60 EUR is 30 EUR, minus 20% of the full 60 EUR rate (12 EUR).",
+      "got": "For a travel day of 8 to 12 hours, 50% of the daily rate is paid [1]. The full daily rate for other EU countries is 60 EUR [1]. Therefore, the base per diem for the 10-hour travel day is 30 EUR (50% of 60 EUR) [1].\n\nSince lunch is provided free of charge, the per diem is reduced by 20% of the full daily rate for that meal [1]. 20% of the 60 EUR full daily rate is 12 EUR [1].\n\nSubtracting the reduction from the base amount: 30 EUR - 12 EUR = 18 EUR.\n\nYou get 18 EUR of per diem for that day.",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.711,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.577,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.574,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.55,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.539,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-09",
+      "lang": "en",
+      "type": "calc",
+      "question": "An employee worked from home every week in January, February and March 2026. What is the maximum home internet reimbursement for these three months in total?",
+      "reference": "65 EUR: 20 + 20 + 25.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": true,
+      "answer": false,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.553,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.515,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.462,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy",
+          "score": 0.461,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.459,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-10",
+      "lang": "en",
+      "type": "multi",
+      "question": "I referred a friend who was hired as an operations worker. How many months after their start date is my referral bonus due, if their probation is not extended?",
+      "reference": "After 3 months: the bonus is paid after probation, which lasts three months for operations staff.",
+      "got": "The referral bonus is paid after the referred employee has completed their probation period [1]. For operations staff, the probation period lasts three months [2]. Therefore, the bonus is due 3 months after their start date.",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.605,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.603,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.556,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.529,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.507,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-11",
+      "lang": "en",
+      "type": "similar",
+      "question": "My office laptop was stolen, and I reported the theft to the police and to the security desk. How much do I have to contribute to the replacement?",
+      "reference": "Nothing: there is no contribution for a theft reported to both.",
+      "got": "You do not have to contribute anything to the replacement. According to the Employee Handbook, there is no contribution required when company equipment is stolen and the theft has been reported to the police and to the security desk [2].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.613,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.574,
+          "cited": true
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy",
+          "score": 0.513,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.498,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.497,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-12",
+      "lang": "en",
+      "type": "unanswerable",
+      "question": "What is the phone number of the transport planning team?",
+      "reference": "Not in the documents: only the security desk extension (4400) is given.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": null,
+      "answer": true,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.537,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026 > 7. Frequently asked questions > Who do I contact about benefits?",
+          "score": 0.523,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.506,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.494,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy > 4. Drivers",
+          "score": 0.477,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "en-13",
+      "lang": "en",
+      "type": "unanswerable",
+      "question": "Which employees are entitled to a company car?",
+      "reference": "Not in the documents: company cars are never mentioned, only private car mileage.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": null,
+      "answer": true,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.526,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.524,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.518,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.513,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.51,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-01",
+      "lang": "ru",
+      "type": "single",
+      "question": "Сколько рабочих дней в году сотрудник может работать из другой страны?",
+      "reference": "Не более 10 рабочих дней в календарный год.",
+      "got": "Сотрудник может работать из другой страны не более 10 рабочих дней в календарном году [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.725,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.548,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.538,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.537,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook > 4. Leave",
+          "score": 0.528,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-02",
+      "lang": "ru",
+      "type": "table",
+      "question": "Какую максимальную стоимость гостиницы за ночь возместят в командировке в Варшаву?",
+      "reference": "160 EUR за ночь (Варшава относится к Tier 2).",
+      "got": "Максимальная стоимость гостиницы за ночь в Варшаве составляет 160 евро [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.608,
+          "cited": true
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.504,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy > 6. Claims and reimbursement > Expenses that are not reimbursed",
+          "score": 0.48,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.454,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.454,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-03",
+      "lang": "ru",
+      "type": "multi",
+      "question": "Через сколько месяцев после начала работы новый офисный сотрудник сможет использовать бюджет на обучение?",
+      "reference": "Через 4 месяца: бюджет доступен после испытательного срока, который для офисных сотрудников длится четыре месяца.",
+      "got": "Новый офисный сотрудник сможет использовать бюджет на обучение через 4 месяца после начала работы. Согласно документу, испытательный срок для офисных сотрудников длится 4 месяца [2], а бюджет на обучение становится доступным только после завершения испытательного срока [1][3].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.608,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.586,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.563,
+          "cited": true
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.511,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.498,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-04",
+      "lang": "ru",
+      "type": "update",
+      "question": "Каким был годовой бюджет на обучение одного сотрудника в мае 2026 года?",
+      "reference": "1 000 EUR: повышение до 1 200 EUR действует только с 1 июля 2026 года.",
+      "got": "В мае 2026 года годовой бюджет на обучение одного сотрудника составлял 1 000 евро [2]. Увеличение бюджета до 1 200 евро вступило в силу только 1 июля 2026 года [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.624,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.559,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.509,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.475,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.471,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-05",
+      "lang": "ru",
+      "type": "update",
+      "question": "Сколько евро за километр возмещали за поездку на личном автомобиле в феврале 2026 года?",
+      "reference": "0,30 EUR за км: ставка 0,35 EUR действует только с 1 марта 2026 года.",
+      "got": "В феврале 2026 года возмещение за поездку на личном автомобиле составляло 0,30 евро за километр.\n\nЭто следует из того, что ставка была увеличена с 0,30 евро до 0,35 евро за километр только с 1 марта 2026 года [2]. Следовательно, до этой даты (включая февраль) действовала старая ставка, указанная в политике расходов [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.553,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.534,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.526,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.508,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.468,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-06",
+      "lang": "ru",
+      "type": "similar",
+      "question": "С какой максимальной скоростью погрузчик может ехать внутри склада?",
+      "reference": "6 км/ч (10 км/ч — это ограничение для двора).",
+      "got": "Максимальная скорость погрузчика внутри склада составляет 6 км/ч [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.552,
+          "cited": true
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.449,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.442,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy",
+          "score": 0.439,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.436,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-07",
+      "lang": "ru",
+      "type": "similar",
+      "question": "Поставщик подарил мне 30 EUR наличными. Могу ли я оставить их себе, ведь это меньше 50 EUR?",
+      "reference": "Нет, от денежных подарков нужно отказываться всегда, независимо от суммы.",
+      "got": "Нет, вы не можете оставить эти деньги себе. Согласно правилам, денежные подарки (cash gifts) необходимо всегда отказываться принимать, независимо от их стоимости [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.576,
+          "cited": true
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.51,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.508,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.502,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.497,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-08",
+      "lang": "ru",
+      "type": "calc",
+      "question": "Сотрудник склада (operations staff) с базовой ставкой 12 EUR в час отработал за неделю 46 часов, без праздничных дней. Сколько евро ему заплатят за сверхурочные часы?",
+      "reference": "108 EUR: 6 часов × 12 EUR × 150%.",
+      "got": "Сотруднику заплатят 42 EUR за сверхурочные часы.\n\nСогласно политике, стандартная рабочая неделя составляет 40 часов [1]. Сотрудник отработал 46 часов, что означает 6 часов сверхурочной работы (46 - 40 = 6). Сверхурочные часы оплачиваются в размере 150% от базовой почасовой ставки [2].\n\nРасчет:\n1. Ставка за сверхурочный час: 12 EUR × 150% = 18 EUR.\n2. Общая сумма за сверхурочные: 6 часов × 18 EUR = 108 EUR.\n\n*Примечание: Вопрос спрашивает \"Сколько евро ему заплатят за сверхурочные часы?\". Обычно это означает доплату за эти часы сверх обычной ставки, или общую сумму, начисленную именно за эти часы. Если подразумевается общая сумма, начисленная за эти 6 часов, то это 108 EUR. Если подразумевается только надбавка (премия) сверх базовой ставки, то это 6 часов × (18 - 12) = 36 EUR. Однако формулировка \"paid 150% of their base hourly pay for every additional hour\" [2] указывает на то, что за каждый такой час платят 150% от базы. Таким образом, сумма, начисленная за сверхурочные часы, составляет 108 EUR.*\n\nДавайте перепроверим формулировку вопроса: \"Сколько евро ему заплатят за сверхурочные часы?\" (How many euros will he be paid for the overtime hours?).\nВ тексте сказано: \"Operations staff who work more than 40 hours in a week are paid 150% of their base hourly pay for every additional hour\" [2].\nЭто означает, что за каждый из 6 дополнительных часов он получает 150% от 12 EUR.\n12 * 1.5 = 18 EUR за час.\n6 * 18 = 108 EUR.\n\nОтвет: 108 EUR.",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.594,
+          "cited": true
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.586,
+          "cited": true
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.522,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.506,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.5,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-09",
+      "lang": "ru",
+      "type": "calc",
+      "question": "Водитель по небрежности потерял свой рабочий сканер. Сколько евро он должен внести за замену?",
+      "reference": "195 EUR: 30% от стандартного бюджета 650 EUR.",
+      "got": "Сотрудник должен внести 195 EUR.\n\nСогласно политике, если оборудование потеряно или повреждено по небрежности сотрудника, он вносит 30% от стандартного бюджета оборудования [2]. Стандартный бюджет для рустикального ручного сканера (rugged handheld scanner), выданного водителям, составляет 650 EUR [1].\n\nРасчет: 650 EUR × 30% = 195 EUR.",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.52,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.485,
+          "cited": true
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.457,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.454,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy > 6. Claims and reimbursement > Expenses that are not reimbursed",
+          "score": 0.453,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-10",
+      "lang": "ru",
+      "type": "multi",
+      "question": "Сотрудник склада работал по графику в государственный праздник. Сколько процентов от базовой ставки ему заплатят и в течение какого срока он получит другой выходной?",
+      "reference": "200% базовой ставки, а другой выходной — в течение двух месяцев.",
+      "got": "Сотруднику заплатят 200% от базовой почасовой ставки за часы, отработанные в государственный праздник [3]. Он получит компенсационный выходной в течение следующих двух месяцев [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook > 4. Leave",
+          "score": 0.536,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.535,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.518,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.518,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.502,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-11",
+      "lang": "ru",
+      "type": "multi",
+      "question": "Я еду на конференцию в Гамбург. Оплачивается ли гостиница из бюджета на обучение и какой лимит за ночь?",
+      "reference": "Нет, гостиница не оплачивается из бюджета на обучение, она возмещается по политике командировок; лимит 160 EUR за ночь.",
+      "got": "Гостиница не оплачивается из бюджета на обучение; расходы на проживание и поездки для участия в конференции возмещаются в соответствии с Политикой деловых поездок и расходов [4].\n\nЛимит стоимости гостиницы за ночь для Гамбурга составляет 160 EUR, так как этот город относится к 2-му уровню направлений (Tier 2) [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.6,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.53,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.493,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.491,
+          "cited": true
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.473,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-12",
+      "lang": "ru",
+      "type": "unanswerable",
+      "question": "По какому номеру телефона можно анонимно позвонить на линию SpeakUp?",
+      "reference": "В документах нет: линия SpeakUp упомянута, но без номера.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": null,
+      "answer": true,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook > 7. Code of conduct",
+          "score": 0.414,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy",
+          "score": 0.379,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.343,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy",
+          "score": 0.342,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy",
+          "score": 0.335,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "ru-13",
+      "lang": "ru",
+      "type": "unanswerable",
+      "question": "Какой дресс-код действует для сотрудников в офисе?",
+      "reference": "В документах нет: описана только защитная одежда на складе.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": null,
+      "answer": true,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.579,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.551,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.525,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.521,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook > 7. Code of conduct",
+          "score": 0.517,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-01",
+      "lang": "uz",
+      "type": "single",
+      "question": "Haydovchi necha soat haydagandan keyin tanaffus qilishi shart va bu tanaffus kamida qancha davom etadi?",
+      "reference": "4,5 soat haydagandan keyin, kamida 45 daqiqa.",
+      "got": "Haydovchi 4.5 soat haydagandan keyin kamida 45 daqiqa davom etadigan tanaffus qilishi shart [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy > 4. Drivers",
+          "score": 0.57,
+          "cited": true
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.484,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.466,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.447,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.446,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-02",
+      "lang": "uz",
+      "type": "update",
+      "question": "2026-yil dekabrda sinov muddatini tugatgan ofis xodimi haftasiga ko'pi bilan necha kun masofadan ishlashi mumkin?",
+      "reference": "3 kun (2026-yil 1-martdan 2 kun o'rniga 3 kun).",
+      "got": "2026-yil 1-martdan boshlab amal qilayotgan yangilanishga ko'ra, sinov muddatini tugatgan ofis xodimlari haftasiga ko'pi bilan uch kun masofadan ishlashi mumkin [4].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.573,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.564,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.53,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.505,
+          "cited": true
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy > 4. Drivers",
+          "score": 0.498,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-03",
+      "lang": "uz",
+      "type": "unanswerable",
+      "question": "Kompaniya xodimlarga yil oxirida mukofot puli (13-oylik) to'laydimi?",
+      "reference": "Hujjatlarda yo'q: yil oxiridagi mukofot haqida hech narsa yozilmagan.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": null,
+      "answer": true,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.543,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.522,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.518,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.513,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.513,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-04",
+      "lang": "uz",
+      "type": "update",
+      "question": "2026-yil oktabrda haftasiga bir kun uydan ishlaydigan xodimga uy interneti uchun oyiga ko'pi bilan necha yevro qoplab beriladi?",
+      "reference": "25 EUR (2026-yil 1-martdan 20 EUR o'rniga).",
+      "got": "2026-yil 1-iyuldan boshlab uy interneti uchun kompensatsiya o'zgarishlari haqida ma'lumot berilgan, ammo 2026-yil 1-martdan boshlab kuchga kirgan yangilanishlarda uy interneti kompensatsiyasi oyiga 20 yevrodan 25 yevrogacha oshirilgani qayd etilgan [1]. 2026-yil 1-iyuldan boshlab kuchga kirgan yangilanishlarda esa faqat o'quv byudjeti haqida ma'lumot berilgan, uy interneti haqida esa aytilmagan [2]. Shuning uchun, 2026-yil oktabrda (ya'ni 1-martdan keyin) haftasiga kamida bir kun uydan ishlaydigan xodimga uy interneti uchun oyiga ko'pi bilan 25 yevro qoplab beriladi [1][3].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.561,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.509,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.491,
+          "cited": true
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.475,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.467,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-05",
+      "lang": "uz",
+      "type": "similar",
+      "question": "Men ketma-ket 3 ish kuni ta'til olmoqchiman. Buni kamida necha ish kuni oldin so'rashim kerak?",
+      "reference": "Kamida 2 ish kuni oldin (10 ish kuni faqat 3 kundan uzun ta'til uchun).",
+      "got": "Men ketma-ket 3 ish kuni ta'til olmoqchiman. Buni kamida 2 ish kuni oldin so'rashim kerak. [1]",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.65,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook > 4. Leave",
+          "score": 0.596,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.573,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.551,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy > 4. Drivers",
+          "score": 0.548,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-06",
+      "lang": "uz",
+      "type": "similar",
+      "question": "Safar xarajatlari bo'yicha arizam 21-mart kuni tasdiqlandi. Pul qaysi oyning maoshi bilan birga to'lanadi?",
+      "reference": "Aprel oyining maoshi bilan: 20-sanadan keyin tasdiqlangan arizalar keyingi oyda to'lanadi.",
+      "got": "Sizning arizangiz 21-mart kuni tasdiqlanganligi sababli, pul to'lovi keyingi oy, ya'ni aprel oyining maoshi bilan birga amalga oshiriladi. Siyosatga ko'ra, oyning 20-kuниdan keyin tasdiqlangan arizalar keyingi oyning maoshi bilan to'lanadi [3].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.559,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.542,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.529,
+          "cited": true
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.527,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.505,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-07",
+      "lang": "uz",
+      "type": "calc",
+      "question": "2026-yil aprelda shaxsiy mashinamda xizmat safari uchun 300 km yurdim. Menga necha yevro qoplab beriladi?",
+      "reference": "105 EUR: 300 km × 0,35 EUR.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": true,
+      "answer": false,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.602,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.556,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.548,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.545,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.542,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-08",
+      "lang": "uz",
+      "type": "calc",
+      "question": "Xodim 2026-yil may oyigacha o'quv budjetidan 700 yevro sarfladi va boshqa sarflamadi. 2026-yil 1-iyuldan keyin unda necha yevro qoladi?",
+      "reference": "500 EUR: 1 200 − 700.",
+      "got": "2026-yil 1-iyuldan boshlab yillik o'quv budjeti 1,000 yevrodan 1,200 yevrogacha oshiriladi [1]. Xodim 2026-yil may oyigacha 700 yevro sarflaganligi sababli, 1-iyulda unga qo'shimcha 200 yevro beriladi [1]. Shunday qilib, xodimning qolgan budjeti 1,200 yevro (yangi umumiy budjet) minus 700 yevro (sarflangan summa) ga teng, ya'ni 500 yevro bo'ladi [1].\n\nJavob: 500 yevro.",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.623,
+          "cited": true
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.487,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.462,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy > 2. Standard equipment",
+          "score": 0.45,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.437,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-09",
+      "lang": "uz",
+      "type": "calc",
+      "question": "Men Parijda 3 kecha mehmonxonada turdim, har kecha 250 yevro turdi. Kompaniya jami ko'pi bilan necha yevro qoplaydi?",
+      "reference": "660 EUR: Parij uchun chegara bir kechaga 220 EUR, 3 × 220.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": true,
+      "answer": false,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.612,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.495,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.484,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.455,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.439,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-10",
+      "lang": "uz",
+      "type": "multi",
+      "question": "Ofis xodimining sinov muddati uzaytirilsa, jami ko'pi bilan necha oy davom etishi mumkin?",
+      "reference": "6 oy: 4 oy va ko'pi bilan 2 oy uzaytirish.",
+      "got": "Ofis xodimlari uchun sinov muddati aslida to'rt oy davom etadi va bu muddat bir marta, eng ko'pi bilan ikki oyga uzaytirilishi mumkin [1]. Shunday qilib, uzaytirilgandan so'ng jami ko'pi bilan olti oy davom etishi mumkin [1].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.579,
+          "cited": true
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.517,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.465,
+          "cited": false
+        },
+        {
+          "file": "02_it_security_policy.docx",
+          "heading": "Kestrel Freight Ltd. — IT & Information Security Policy",
+          "score": 0.465,
+          "cited": false
+        },
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.465,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-11",
+      "lang": "uz",
+      "type": "multi",
+      "question": "2026-yil iyunda bitta xizmat safarida shaxsiy mashinamda 500 km yurmoqchiman. 400 km dan oshgani uchun kimning ruxsati kerak va menga necha yevro qoplanadi?",
+      "reference": "Bo'lim direktorining safardan oldingi ruxsati kerak; 175 EUR qoplanadi (500 × 0,35).",
+      "got": "400 km dan oshgan safarlar uchun bo'lim direktorining (department director) oldindan ruxsati kerak [1]. 2026-yil 1-iydan boshlab shaxsiy mashina uchun km narxi 0.35 EUR ga oshirilgan [5]. Shuning uchun 500 km yurish uchun sizga 175 EUR (500 km × 0.35 EUR) qoplanadi [1][5].",
+      "retrieval": true,
+      "answer": true,
+      "citation": true,
+      "refused": false,
+      "passages": [
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.629,
+          "cited": true
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.564,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.551,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.551,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.543,
+          "cited": true
+        }
+      ]
+    },
+    {
+      "id": "uz-12",
+      "lang": "uz",
+      "type": "unanswerable",
+      "question": "Haydovchilarning boshlang'ich oylik maoshi qancha?",
+      "reference": "Hujjatlarda yo'q: maosh miqdorlari yozilmagan.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": null,
+      "answer": true,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "05_operations_safety_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Operations Safety and Driver Policy",
+          "score": 0.478,
+          "cited": false
+        },
+        {
+          "file": "01_employee_handbook.docx",
+          "heading": "Kestrel Freight Ltd. — Employee Handbook",
+          "score": 0.473,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.465,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.454,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.45,
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "uz-13",
+      "lang": "uz",
+      "type": "unanswerable",
+      "question": "Meridian Health sug'urtasi tish davolash xarajatlarini qoplaydimi?",
+      "reference": "Hujjatlarda yo'q: sug'urta nimalarni qoplashi yozilmagan.",
+      "got": "I couldn't find this in the documents.",
+      "retrieval": null,
+      "answer": true,
+      "citation": null,
+      "refused": true,
+      "passages": [
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.411,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.378,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.357,
+          "cited": false
+        },
+        {
+          "file": "04_benefits_guide.docx",
+          "heading": "Kestrel Freight Ltd. — Benefits Guide and FAQ 2026",
+          "score": 0.356,
+          "cited": false
+        },
+        {
+          "file": "03_travel_expense_policy.docx",
+          "heading": "Kestrel Freight Ltd. — Travel & Expense Policy",
+          "score": 0.334,
+          "cited": false
+        }
+      ]
+    }
+  ]
+}

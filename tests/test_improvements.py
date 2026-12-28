@@ -25,6 +25,17 @@ class ChunkerTests(unittest.TestCase):
         chunks = chunk_blocks(blocks, count, chunk_tokens=100, overlap=10)
         self.assertEqual(len(chunks), 1)
         self.assertEqual(chunks[0]["heading"], "Doc")
+        self.assertEqual(chunks[0]["text"], "## Remote work\nshort one\n## Vacation\nshort two")   # titles are kept
+
+    def test_single_section_text_has_no_extra_title(self):
+        blocks = [{"text": "one", "heading": "Doc > A"}, {"text": "two", "heading": "Doc > A"}]
+        self.assertEqual(chunk_blocks(blocks, count, 100, 10)[0]["text"], "one\ntwo")
+
+    def test_section_titles_count_towards_the_budget(self):
+        blocks = [{"text": f"word{i} a b", "heading": f"Doc > Long title number {i}"} for i in range(12)]
+        chunks = chunk_blocks(blocks, count, chunk_tokens=20, overlap=5)
+        self.assertTrue(all(count(c["text"]) <= 20 for c in chunks))
+        self.assertTrue(all(any(b["text"] in c["text"] for c in chunks) for b in blocks))
 
     def test_big_sections_still_split_at_headings(self):
         blocks = [{"text": " ".join(["a"] * 40), "heading": "S1"},

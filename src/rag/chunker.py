@@ -50,6 +50,21 @@ def common_heading(heads):
     return " > ".join(common)
 
 
+def _render(segs):
+    """(heading, text) of a chunk. When it spans several sections, the heading keeps only their shared part,
+    so each section's own title goes into the text: it may hold a fact ("Updates effective 1 March 2026")."""
+    heading = common_heading([h for _, _, h in segs])
+    lines, prev = [], heading
+    for text, _, head in segs:
+        if head != prev:
+            own = head[len(heading):].removeprefix(" > ") or head.split(" > ")[-1]
+            if own:
+                lines.append(f"## {own}")
+            prev = head
+        lines.append(text)
+    return heading, "\n".join(lines)
+
+
 def chunk_blocks(blocks, count_tokens, chunk_tokens, overlap):
     """blocks: [{'text', 'heading', ...}] → chunks: [{'heading', 'text', 'n_tokens'}]."""
     # 1) segments: whole paragraphs when they fit, otherwise sentences
@@ -68,22 +83,25 @@ def chunk_blocks(blocks, count_tokens, chunk_tokens, overlap):
                     segs.append((piece, count_tokens(piece), head))
 
     # 2) pack segments into chunks; prefer a new chunk when the section heading changes
-    chunks, cur, cur_n, cur_head = [], [], 0, None      # cur: [(text, n_tokens, heading)]
+    chunks, cur, cur_head = [], [], None      # cur: [(text, n_tokens, heading)]
+    def size(segs):                                     # section titles written into the text count too
+        if all(h == segs[0][2] for _, _, h in segs):
+            return sum(n for _, n, _ in segs)
+        return count_tokens(_render(segs)[1])
     def emit():
-        chunks.append({"heading": common_heading([h for _, _, h in cur]),
-                       "text": "\n".join(t for t, _, _ in cur), "n_tokens": cur_n})
+        heading, text = _render(cur)
+        chunks.append({"heading": heading, "text": text, "n_tokens": size(cur)})
     for text, n, head in segs:
         if cur:
             heading_changed = head != cur_head
-            if cur_n + n > chunk_tokens or (heading_changed and cur_n >= 0.3 * chunk_tokens):
+            if (heading_changed and size(cur) >= 0.3 * chunk_tokens) or size(cur + [(text, n, head)]) > chunk_tokens:
                 emit()
-                carry, carry_n = ([], 0) if heading_changed else _tail_for_overlap(cur, overlap, count_tokens)
-                if carry_n + n > chunk_tokens:
-                    carry, carry_n = [], 0
-                cur, cur_n, cur_head = carry, carry_n, head
-        if not cur:
-            cur_head = head
-        cur.append((text, n, head)); cur_n += n
+                carry = [] if heading_changed else _tail_for_overlap(cur, overlap, count_tokens)[0]
+                if carry and size(carry + [(text, n, head)]) > chunk_tokens:
+                    carry = []
+                cur = carry
+        cur_head = head
+        cur.append((text, n, head))
     if cur:
         emit()
     return chunks
