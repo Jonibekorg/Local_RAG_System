@@ -30,6 +30,61 @@ Deploy your own: import the repository in Vercel and add the environment variabl
 [Groq key](https://console.groq.com/keys)). `python scripts/build_web_demo.py https://your-app.vercel.app` rebuilds the
 saved sample document, index and answers.
 
+## Measured accuracy
+
+**36 of 39 test questions answered correctly**, with all 8 unanswerable questions refused.
+
+The questions (13 English, 13 Russian, 13 Uzbek) are asked over five fictional English company policies in
+`eval/corpus`, so the model cannot know the answers in advance. Many are deliberate traps: outdated and current rules,
+similar numbers, calculations, and plausible questions the documents do not answer.
+
+Setup: `bge-m3`, top 5 of 26 chunks, no reranker, `qwen/qwen3.8-27b` through Groq's API.
+
+| Check | Result |
+|---|---|
+| Correct, all questions | 36/39 |
+| Correct answer, answerable questions | 28/31 |
+| Correct refusal, unanswerable questions | 8/8 |
+| Evidence retrieved | 31/31 |
+| Evidence cited, when an answer was given | 28/28 |
+
+| By language | Correct | | By question type | Correct |
+|---|---|---|---|---|
+| English | 12/13 | | Calculation | **4/7** |
+| Russian | 13/13 | | Outdated vs current rule | 6/6 |
+| Uzbek | 11/13 | | Similar numbers or rules | 7/7 |
+| | | | Several passages combined | 7/7 |
+| | | | Single fact or table row | 4/4 |
+| | | | Unanswerable | 8/8 |
+
+### What the measurement changed
+
+| Version | Script score | After reading the answers |
+|---|---|---|
+| Baseline | 35/39 | 34/39 |
+| Section titles kept in merged chunks | 36/39 | 35/39 |
+| Prompt rule for calculations | 36/39 | 36/39 |
+
+- **Lost dates.** When short sections were merged into one chunk, their titles were dropped. "Updates effective 1 March 2026"
+  existed only as a title, so the model never saw the date, although retrieval scored 31/31. Titles now stay in the text.
+- **Calculations.** The three remaining errors are all calculations: the right passage is retrieved, but the model says it
+  cannot find the answer. Adding a prompt rule that allows calculations did not fix them. The cause is still open.
+
+### Limitations
+
+- The set is small, so a difference of one question is not proof of an improvement.
+- The fixes were developed on these same questions. Expect a lower score on new questions and real documents.
+- With 26 chunks, finding the right passage is easy; 31/31 says little about large collections.
+- Grading is string matching and can misjudge an answer, so the saved answers were also read. An answer counts as correct
+  if its main fact is right; two Uzbek answers give the right amount but a wrong start date in the explanation.
+- The reranker, the local Qwen2.5-7B backend and the online demo (a different embedding model) were not measured.
+
+Reproduce it (needs an API key; replies are cached in `eval/cache`):
+
+```bash
+python eval/run_accuracy.py --backend api      # writes results/accuracy_reranker_off.json
+```
+
 ## Project structure
 
 ```
@@ -50,14 +105,17 @@ Local_RAG_System/
 │       ├── api_llm.py       # hosted LLM backend (OpenAI-compatible API), same interface as LocalLLM
 │       ├── pipeline.py      # the RAG object: ingest → retrieve → prompt → answer
 │       ├── evaluate.py      # self-test + results/evaluation.png
+│       ├── accuracy.py      # grading for the measured accuracy
 │       └── ui.py            # Gradio UI
 ├── api/                     # web API for the online demo (Vercel function)
 ├── public/                  # web page for the online demo
 ├── scripts/build_web_demo.py
+├── eval/                    # labelled questions, fictional corpus, run_accuracy.py
 ├── tests/                   # CPU-only tests with fake models (no GPU needed)
 ├── notebooks/
 │   └── experiments.ipynb    # Google Colab driver (free T4 GPU): clones this repo, uses src/rag
 └── results/
+    ├── accuracy_*.json      # every question, answer and grade
     └── evaluation.png       # produced by `--evaluate`
 ```
 

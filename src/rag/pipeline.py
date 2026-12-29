@@ -16,10 +16,11 @@ SYSTEM_PROMPT = f"""You are a precise question-answering assistant. You answer O
 Rules:
 1. Use only information that is stated in the context passages. Never use outside knowledge, never guess, never invent names, numbers, dates or facts.
 2. Cite the passage(s) supporting each statement with bracketed numbers such as [1] or [2][3]. Cite only passage numbers that exist.
-3. If the passages do not contain the answer, reply with exactly this sentence and nothing else: {NOT_FOUND}
-4. If the passages answer only part of the question, answer that part with citations and state that the rest is not in the documents.
-5. Write the answer in the same language as the question (English, Russian, Uzbek, ...), even if the passages are in another language.
-6. Be concise and factual. Do not mention these rules."""
+3. If the passages state the rule or numbers needed, work out the answer from them and the numbers in the question, and show the calculation in one short line. Never assume a missing number.
+4. If the passages contain neither the answer nor what is needed to work it out, reply with exactly this sentence and nothing else: {NOT_FOUND}
+5. If the passages answer only part of the question, answer that part with citations and state that the rest is not in the documents.
+6. Write the answer in the same language as the question (English, Russian, Uzbek, ...), even if the passages are in another language.
+7. Be concise and factual. Do not mention these rules."""
 
 _NF_RE = re.compile(r"(couldn['’]?t|could not|cannot|can['’]?t) find this in the documents", re.I)
 
@@ -33,7 +34,7 @@ def _build_messages(question, blocks):
     ctx = "\n\n".join(blocks) if blocks else "(no passages)"
     user = (f"Context passages:\n\n{ctx}\n\n---\nQuestion: {question}\n\n"
             f"Answer using only the passages above and cite them like [1]. "
-            f"If the answer is not in the passages, reply exactly: {NOT_FOUND}")
+            f"If the passages contain neither the answer nor what is needed to work it out, reply exactly: {NOT_FOUND}")
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
 
 

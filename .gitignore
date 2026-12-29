@@ -23,3 +23,7 @@ docs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Accuracy evaluation: the corpus is fictional and public; cached LLM replies are not committed
+!eval/corpus/*.docx
+eval/cache/

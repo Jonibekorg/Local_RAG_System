@@ -2,6 +2,7 @@ import os, unittest
 from helpers import TempDirMixin, FakeLLM, make_rag, write_docx
 
 from rag.config import NOT_FOUND
+from rag.pipeline import _build_messages
 
 
 class OOM(Exception):
@@ -58,12 +59,15 @@ class AnswerTests(TempDirMixin, unittest.TestCase):
             self.rag.answer("vacation days employees")
 
     def test_prompt_respects_context_budget(self):
-        self.llm.ctx_limit = 700                      # 512 answer tokens + 16 margin → ~170 for the prompt
+        fixed = len(self.llm.tokenizer.apply_chat_template(_build_messages("vacation", [])))
+        self.llm.ctx_limit = fixed + self.rag.cfg["MAX_NEW_TOKENS"] + 16 + 200    # ~200 tokens for passages
         long = write_docx(os.path.join(self.tmp, "long.docx"), " ".join(["vacation"] * 400))
         self.rag.ingest_files([long], save=False)
         messages, used = self.rag.build_prompt("vacation", self.rag.retrieve("vacation", 5, False))
         n = len(self.llm.tokenizer.apply_chat_template(messages))
         self.assertLessEqual(n + self.rag.cfg["MAX_NEW_TOKENS"], self.llm.ctx_limit)
+        self.assertTrue(used)                         # the 400-word passage was cut to fit, not dropped
+        self.assertIn(" …", messages[1]["content"])
 
 
 if __name__ == "__main__":
